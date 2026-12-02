@@ -1,0 +1,178 @@
+# PARALLEL WORLDS
+
+Platform-fighter 2D en **pixel art**, inspiré de Brawlhalla, 100 % web et sans installation.
+Menu de jeu, mode solo contre l'IA et **multijoueur en ligne** (P2P via WebRTC/PeerJS) —
+tout tourne directement dans le navigateur depuis GitHub Pages.
+
+## Jouer
+
+Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
+
+- **Compte** : au lancement, crée un compte (pseudo + **code à 4 chiffres**) ou connecte-toi.
+  Ta collection, tes pièces et tes stats sont sauvegardées sur cet appareil (localStorage).
+- **Solo** : affronte 1 à 3 IA (tu choisis le nombre) avec le personnage de ton inventaire.
+- **Combat en ligne** : un joueur clique "Créer une partie" (salon jusqu'à 4 joueurs) et
+  partage le code à 5 caractères, les autres le saisissent dans "Rejoindre". La connexion
+  est directe entre les navigateurs (P2P). Chacun choisit son personnage **parmi ceux qu'il
+  possède**.
+- **Monde Lumineux / Monde Sombre** : change l'ambiance de l'arène.
+
+## Commandes (clavier)
+
+| Action | Touches |
+|---|---|
+| Déplacement | Flèches gauche/droite — ou Q/D (ZQSD) / A/D (QWERTY) |
+| Saut + double saut | Flèche haut / Z / W / Espace |
+| Plongée / descendre d'une plateforme | Flèche bas / S |
+| Attaque rapide | J |
+| Attaque spéciale (charge ~0,6 s, déplacement très réduit pendant la charge) | K |
+| Parade (protège **toutes** les directions, jauge de garde allongée) | L (maintenir) |
+| Combo de rythme (déclenché par une spéciale bloquée) | Flèches / ZQSD-WASD sur le tempo |
+| Pause (solo) | Échap |
+| Son on/off | M |
+
+## Règles
+
+- 3 vies par joueur. Chaque coup inflige des dégâts en % : plus ton pourcentage est haut,
+  plus tu voles loin. Sors de l'arène = KO.
+- La parade protège désormais **toutes les directions** (face, dos, dessus, dessous) et sa
+  jauge dure plus longtemps ; si elle se vide quand même, ta garde se brise et tu es étourdi.
+- **L'attaque spéciale est mortelle** : si elle touche un joueur qui ne parde pas, il est
+  éliminé **instantanément**.
+- **Le combo de rythme** : si la spéciale est bloquée par une parade, le temps s'arrête et un
+  duel de rythme de **10 secondes** commence, avec une **transition sonore** : une
+  **explosion 8-bit** frappe pile sur la coupure du fond sonore, puis la musique du duel
+  **monte de 0 à 100 % en 1 seconde** pendant que le temps est gelé, et le duel démarre
+  sur la musique dédiée (120 BPM). Des flèches
+  (haut / bas / gauche / droite) convergent vers leur cible depuis les quatre directions :
+  appuie sur la touche pile quand la flèche se superpose à sa cible, **sur le rythme**.
+  - **Retour visuel** : un **PARFAIT** fait gicler une gerbe d'étincelles jaunes depuis la
+    touche réussie avec un **gros camera shake** de tout l'écran du combo ; un **BIEN**
+    produit une petite gerbe d'étincelles, sans tremblement.
+  - Le joueur avec le **moins d'erreurs** gagne le combo.
+  - **Attaquant gagnant** : sa spéciale passe et **un shot** le défenseur.
+  - **Défenseur gagnant** : l'attaquant meurt en se prenant un **contre**.
+  - Égalité d'erreurs : avantage au défenseur.
+  - **Duel privé** : seuls les deux joueurs du combo voient l'écran du duel (annonces
+    réseau envoyées uniquement à eux deux). Les autres reçoivent une bannière
+    « DUEL EN COURS : Px vs Py », continuent de jouer, et voient le KO final.
+    En solo, un duel déclenché entre deux IA se joue en arrière-plan de la même façon.
+- Plateformes fines : appuie sur Bas pour descendre.
+
+## Compte, pièces et GACHA
+
+- **Compte local** : pseudo + code à 4 chiffres (jamais stocké en clair). La session
+  persiste : en relançant la page tu es reconnecté automatiquement. Bouton
+  **DÉCONNEXION** pour changer de compte.
+- **Inventaire** : tu commences avec **NOVA** seulement. Les cartes de personnage des
+  lobbys (solo et en ligne) affichent les personnages verrouillés en gris — impossible
+  de les sélectionner.
+- **Pièces** : chaque KO attribué rapporte **1 pièce** (compteur doré en haut au centre
+  en combat, effet « +1 » au point du KO). Les KO d'IA contre IA ne rapportent rien ;
+  en ligne, seul le joueur crédité du KO (dernier agresseur) gagne la pièce.
+- **GACHA — Invocation stellaire** : **10 pièces = 1 invocation**, tirage pondéré par
+  rareté. Doublon = **2 pièces rendues**. Les taux exacts sont affichés dans le panneau.
+- **Stats** : KO, invocations et victoires sont comptées par compte (panneau Inventaire).
+- En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
+  avec ta collection.
+
+## Personnages (8)
+
+Ordre = puissance croissante. Les 5 derniers se gagnent **uniquement** à la gacha.
+
+| Perso | Rareté (taux gacha) | Style | Particularités |
+|---|---|---|---|
+| **NOVA** | Départ | Équilibré | Polyvalent, aucune faiblesse ni force extrême. |
+| **TITAN** | Commun (28 %) | Bastion | Très lent, encaisse **30 % de dégâts en moins**, frappe **30 % plus fort**. |
+| **PRISME** | Commun (24 %) | Arcaniste | Semi-distance : onde rapide (J) + **laser plein écran** (K). Canon de verre : **+50 % de dégâts encaissés**. |
+| **VOLT** | Rare (17 %) | Éclair | Le plus rapide du jeu, attaque et charge accélérées, frappe un peu plus fort que NOVA. |
+| **ORION** | Épique (13 %) | Chasseur | Flèche d'énergie à distance (J, courte portée mais rapide) et **spéciale écrasante au corps à corps** (K). |
+| **GAÏA** | Mythique (9 %) | Gardienne | Le tank ultime : **58 % de dégâts en moins** et le coup le plus dur du jeu (+42 %), silhouettes massives. |
+| **VORTEX** | Légendaire (6 %) | Tempête | Onde qui traverse l'écran et laser renforcé — la puissance de PRISME **sans la fragilité**. |
+| **ÉCLIPSE** | Divin (3 %) | Apothéose | Onde dévorante (x1,3), laser annihilateur, charge la plus rapide du jeu, excellent partout. |
+
+## Rendu (refonte visuelle)
+
+Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus riche :
+
+- **Ciel dégradé tramé** (dithering 2 px), soleil à halo et rayons / lune à cratères,
+  **montagnes enneigées**, collines et **arbres** (Monde Lumineux), **château en silhouette**
+  avec fenêtres allumées et brouillard (Monde Sombre). Les décors statiques sont
+  **pré-rendus une fois par thème** dans des canvas hors écran : une seule `drawImage` par
+  frame, aucun coût par pixel.
+- **Vie ambiante** : nuages en deux couches, oiseaux (lumineux) / chauves-souris et
+  étoile filante (sombre), pollen doré ou cendres, herbe qui ondule, fleurs, cristaux qui
+  pulsent sous les plateformes.
+- **Impacts juteux** : étoile à 4 branches sur chaque coup, déflagration en rayons,
+  **dégâts flottants « +6 % »**, onde de choc au sol sur les grosses chutes et le double
+  saut, poussière de course, **micro-gel d'impact** (hit-stop, solo uniquement — jamais en
+  ligne pour préserver le netcode) et **confettis de KO**.
+- **Combattants expressifs** : ombrage 2 tons, reflets dans les cheveux, écharpe en
+  4 segments qui ondule, écrasement à la réception, aura de charge avec particules qui
+  convergent, étincelles d'invulnérabilité et étoiles d'étourdissement. **Chaque personnage
+  a sa silhouette signature** : antenne-foudre de VOLT, chapeau de VORTEX, couronne de
+  GAÏA, cape et couronne d'éclipse d'ÉCLIPSE… Les 3 mascottes du menu montrent
+  tes personnages possédés.
+- **HUD avec portraits pixel** (une variante de visage par personnage), pourcentages qui
+  « pop » quand ils montent, vies en **cristaux**, jauge de garde qui clignote en rouge
+  sous 30 %, **pièce dorée + total** en haut au centre.
+- **Combo de rythme encore plus lisible** : cadre à coins dorés, anneaux qui pulsent sur
+  chaque temps de la musique, traînées derrière les flèches, ondes de choc sur les touches
+  réussies, jugements qui rebondissent, **compteur de combo (x2, x3…)** — et la note du
+  `duelHit` **monte avec l'enchaînement**.
+
+## Technique
+
+- HTML5 / Canvas 480x270 (upscale "pixelated"), JavaScript vanilla, aucun build.
+- Pixel art généré procéduralement (aucune image externe).
+- **Compte & sauvegarde** : `js/account.js` — comptes dans `localStorage`
+  (`pw_accounts_v1`), session (`pw_session_v1`), code PIN haché (FNV-1a, jamais en clair),
+  économie (pièces, tirage pondéré exactement conforme aux taux affichés, remboursement
+  des doublons). Sans serveur : la sauvegarde est locale à l'appareil, comme une
+  sauvegarde de jeu console. La dépendance `PWA` est chargée avant `main.js` et le moteur
+  y accède de façon défensive (`typeof PWA !== 'undefined'`).
+- Sons chiptune générés via Web Audio API ; **deux musiques instrumentales de Pink Sound
+  (Pixabay)** servies en MP3 dans `js/` (à côté du code du jeu) et décodées par le navigateur
+  (Web Audio) :
+  - `js/theme.mp3` — « Speed of Infinity » : fond sonore en boucle (74 s) sur le menu
+    et le combat normal ;
+  - `js/duel.mp3` — « Phantom Overdrive » : musique dédiée du combo de rythme (BPM
+    analysé = 120.00 pile ; le jeu démarre l'extrait sur un temps fort à 2 s et boucle sur
+    32 temps exactement, pour que les flèches tombent pile sur les temps). Au déclenchement
+    du combo, elle monte de 0 à 100 % en 1 s (et redescend en 0,3 s à la fin).
+  Les deux MP3 sont déposés tels quels dans le dépôt (vérifiés par ffprobe : durées
+  74,32 s et 25,31 s) puis servis par GitHub Pages.
+  Fallback si un fichier manque : métronome chiptune pour le duel, silence pour le fond sonore.
+- **Explosion 8-bit** : au déclenchement du duel, le bruit d'explosion `eplosion8bit.mp3`
+  (0,47 s, déposé à la racine du dépôt) frappe à plein volume sur la coupure du fond sonore,
+  juste avant la montée de la musique du duel. Si le fichier manque, un boum chiptune
+  équivalent (bruit bitcrushé + carré grave) est synthétisé à la volée par `Sfx.explosion()`.
+- **Étincelles des touches** : chaque touche réussie du combo fait gicler des étincelles
+  jaunes (`duelSparks`) depuis la flèche visée — gerbe de 22 particules (pixels 3x3,
+  vie ~0,5 s, gravité légère) + **camera shake** d'amplitude 16 sur un **PARFAIT**, petite
+  gerbe de 8 particules sans shake sur un **BIEN**. Les particules vivent dans l'état du
+  duel et `drawDuel` applique le tremblement via `this.shake` (déjà atténué par `render()`).
+- Le combo de rythme est synchronisé en ligne : le défenseur tire la graine (seed), les deux
+  machines génèrent la même séquence de flèches, puis échangent leurs compteurs d'erreurs
+  (`duelres`) pour désigner le gagnant de façon identique des deux côtés. L'annonce du duel
+  (`duel`) est envoyée **en privé** aux deux protagonistes (`sendTo`) et un simple avis
+  public (`dueln`) prévient les spectateurs.
+- Multijoueur : WebRTC P2P avec signalisation PeerJS (serveur public gratuit) ;
+  les échanges de jeu transitent en direct entre les navigateurs.
+- Déploiement : GitHub Pages sert la branche `main` directement (dossier racine), sans build —
+  chaque push sur `main` est en ligne en 1 à 2 minutes.
+
+### Si la page affiche 404
+
+1. Attends 1 à 2 minutes après le dernier push (GitHub Pages reconstruit le site à chaque push).
+2. Vérifie **Settings -> Pages** : la source doit être « Deploy from a branch », branche `main`,
+   dossier `/ (root)`.
+
+### Si la musique ne se lance pas
+
+1. Le navigateur ne démarre l'audio qu'après le premier appui de touche ou clic (politique
+   d'autoplay) ; touche **M** pour couper / rétablir le son.
+2. Vérifie que `js/theme.mp3` et `js/duel.mp3` existent dans le dépôt (ils y sont, à côté
+   du code du jeu).
+3. À défaut, dépose simplement les deux MP3 dans `js/` (**Add file -> Upload files**) :
+   le jeu les charge automatiquement au coup d'après.
