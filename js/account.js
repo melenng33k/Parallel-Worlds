@@ -17,15 +17,17 @@ const PWA = (function () {
   const GACHA_COST = 10;
   const DUP_REFUND = 2;
 
-  /* Pool gacha : taux en % (total = 100 pile). Force croissante du bas vers le haut. */
+  /* Pool gacha : taux en % (total = 100 pile). Force croissante du bas vers le haut.
+     KOJO le dieu déchu est la carte la plus rare du jeu (2 %, divin comme ÉCLIPSE). */
   const POOL = [
-    { id: 'titan',   name: 'TITAN',   rarity: 'COMMUN',     rate: 28, col: '#c9a24d' },
-    { id: 'prisme',  name: 'PRISME',  rarity: 'COMMUN',     rate: 24, col: '#b06cff' },
-    { id: 'volt',    name: 'VOLT',    rarity: 'RARE',       rate: 17, col: '#ffe14d' },
-    { id: 'orion',   name: 'ORION',   rarity: 'ÉPIQUE',     rate: 13, col: '#7cff6e' },
-    { id: 'gaia',    name: 'GAÏA',    rarity: 'MYTHIQUE',   rate: 9,  col: '#52d273' },
+    { id: 'titan',   name: 'TITAN',   rarity: 'COMMUN',      rate: 27, col: '#c9a24d' },
+    { id: 'prisme',  name: 'PRISME',  rarity: 'COMMUN',      rate: 23, col: '#b06cff' },
+    { id: 'volt',    name: 'VOLT',    rarity: 'RARE',        rate: 17, col: '#ffe14d' },
+    { id: 'orion',   name: 'ORION',   rarity: 'ÉPIQUE',      rate: 13, col: '#7cff6e' },
+    { id: 'gaia',    name: 'GAÏA',    rarity: 'MYTHIQUE',    rate: 9,  col: '#52d273' },
     { id: 'vortex',  name: 'VORTEX',  rarity: 'LÉGENDAIRE', rate: 6,  col: '#3ec5ff' },
-    { id: 'eclipse', name: 'ÉCLIPSE', rarity: 'DIVIN',      rate: 3,  col: '#ff6ea8' }
+    { id: 'eclipse', name: 'ÉCLIPSE', rarity: 'DIVIN',      rate: 3,  col: '#ff6ea8' },
+    { id: 'kojo',    name: 'KOJO',    rarity: 'DIVIN',      rate: 2,  col: '#ff9d3c' }
   ];
 
   let accounts = {};

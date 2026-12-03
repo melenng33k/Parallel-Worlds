@@ -11,7 +11,7 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
 - **Compte** : au lancement, crée un compte (pseudo + **code à 4 chiffres**) ou connecte-toi.
   Ta collection, tes pièces et tes stats sont sauvegardées sur cet appareil (localStorage).
 - **Solo** : affronte 1 à 3 IA (tu choisis le nombre) avec le personnage de ton inventaire.
-- **Combat en ligne** : un joueur clique "Créer une partie" (salon jusqu'à 4 joueurs) et
+- **Combat en ligne** : un joueur clique "Créer un salon" (jusqu'à 4 joueurs) et
   partage le code à 5 caractères, les autres le saisissent dans "Rejoindre". La connexion
   est directe entre les navigateurs (P2P). Chacun choisit son personnage **parmi ceux qu'il
   possède**.
@@ -31,6 +31,10 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
 | Pause (solo) | Échap |
 | Son on/off | M |
 
+**Attaques à distance selon le personnage** : PRISME / VORTEX / ÉCLIPSE tirent une
+**onde** (J) et un **laser** plein écran (K) · ORION une **flèche d'énergie** (J) ·
+**KOJO** un **orbe rouge explosif** (J) et un **orbe maudit violet** (K).
+
 ## Règles
 
 - 3 vies par joueur. Chaque coup inflige des dégâts en % : plus ton pourcentage est haut,
@@ -38,7 +42,14 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
 - La parade protège désormais **toutes les directions** (face, dos, dessus, dessous) et sa
   jauge dure plus longtemps ; si elle se vide quand même, ta garde se brise et tu es étourdi.
 - **L'attaque spéciale est mortelle** : si elle touche un joueur qui ne parde pas, il est
-  éliminé **instantanément**.
+  éliminé **instantanément** (exception : l'orbe maudit de KOJO, qui maudit au lieu de tuer).
+- **KOJO, le dieu déchu — les orbes divins** :
+  - **J — orbe rouge explosif** : bombe filante qui **explose en zone** (au contact, sur un
+    ennemi ou en fin de course) : dégâts et **souffle radial qui propulse** tous les
+    ennemis dans le rayon — parfait pour éjecter quelqu'un de l'arène.
+  - **K — orbe maudit** : la victime passe à **400 % pendant 3 s** — n'importe quel coup
+    l'envoie voler ! Ses vrais dégâts s'accumulent « sous » la malédiction et reviennent à
+    la fin du sort. **Parade (L) le bloque net** : pas de malédiction.
 - **Le combo de rythme** : si la spéciale est bloquée par une parade, le temps s'arrête et un
   duel de rythme de **10 secondes** commence, avec une **transition sonore** : une
   **explosion 8-bit** frappe pile sur la coupure du fond sonore, puis la musique du duel
@@ -69,27 +80,30 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
   de les sélectionner.
 - **Pièces** : chaque KO attribué rapporte **1 pièce** (compteur doré en haut au centre
   en combat, effet « +1 » au point du KO). Les KO d'IA contre IA ne rapportent rien ;
-  en ligne, seul le joueur crédité du KO (dernier agresseur) gagne la pièce.
+  en ligne, seul le joueur crédité du KO (dernier agresseur) gagne la pièce — **le KO est
+  signé par la machine de la victime** : hôte ou invité, à distance (onde, flèche, laser,
+  orbe) ou au corps à corps, le kill est bien crédité sur la machine du tueur.
 - **GACHA — Invocation stellaire** : **10 pièces = 1 invocation**, tirage pondéré par
   rareté. Doublon = **2 pièces rendues**. Les taux exacts sont affichés dans le panneau.
 - **Stats** : KO, invocations et victoires sont comptées par compte (panneau Inventaire).
 - En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
   avec ta collection.
 
-## Personnages (8)
+## Personnages (9)
 
-Ordre = puissance croissante. Les 5 derniers se gagnent **uniquement** à la gacha.
+Ordre = puissance croissante. Les 8 autres se gagnent **uniquement** à la gacha.
 
 | Perso | Rareté (taux gacha) | Style | Particularités |
 |---|---|---|---|
 | **NOVA** | Départ | Équilibré | Polyvalent, aucune faiblesse ni force extrême. |
-| **TITAN** | Commun (28 %) | Bastion | Très lent, encaisse **30 % de dégâts en moins**, frappe **30 % plus fort**. |
-| **PRISME** | Commun (24 %) | Arcaniste | Semi-distance : onde rapide (J) + **laser plein écran** (K). Canon de verre : **+50 % de dégâts encaissés**. |
+| **TITAN** | Commun (27 %) | Bastion | Très lent, encaisse **30 % de dégâts en moins**, frappe **30 % plus fort**. |
+| **PRISME** | Commun (23 %) | Arcaniste | Semi-distance : onde rapide (J) + **laser plein écran** (K). Canon de verre : **+50 % de dégâts encaissés**. |
 | **VOLT** | Rare (17 %) | Éclair | Le plus rapide du jeu, attaque et charge accélérées, frappe un peu plus fort que NOVA. |
 | **ORION** | Épique (13 %) | Chasseur | Flèche d'énergie à distance (J, courte portée mais rapide) et **spéciale écrasante au corps à corps** (K). |
 | **GAÏA** | Mythique (9 %) | Gardienne | Le tank ultime : **58 % de dégâts en moins** et le coup le plus dur du jeu (+42 %), silhouettes massives. |
 | **VORTEX** | Légendaire (6 %) | Tempête | Onde qui traverse l'écran et laser renforcé — la puissance de PRISME **sans la fragilité**. |
 | **ÉCLIPSE** | Divin (3 %) | Apothéose | Onde dévorante (x1,3), laser annihilateur, charge la plus rapide du jeu, excellent partout. |
+| **KOJO** | Divin (2 %) | Dieu déchu | **Orbe rouge** qui explose en zone et **propulse tout** (J) + **orbe maudit** qui fige l'ennemi à **400 % pendant 3 s** (K). La carte la plus rare du jeu ! |
 
 ## Rendu (refonte visuelle)
 
@@ -111,8 +125,9 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   4 segments qui ondule, écrasement à la réception, aura de charge avec particules qui
   convergent, étincelles d'invulnérabilité et étoiles d'étourdissement. **Chaque personnage
   a sa silhouette signature** : antenne-foudre de VOLT, chapeau de VORTEX, couronne de
-  GAÏA, cape et couronne d'éclipse d'ÉCLIPSE… Les 3 mascottes du menu montrent
-  tes personnages possédés.
+  GAÏA, cape et couronne d'éclipse d'ÉCLIPSE, **halo d'or, chevelure d'argent et orbes
+  jumeaux rouge/violet de KOJO** (et l'**aura violette** qui crépite sur sa victime
+  maudite à 400 %)… Les 3 mascottes du menu montrent tes personnages possédés.
 - **HUD avec portraits pixel** (une variante de visage par personnage), pourcentages qui
   « pop » quand ils montent, vies en **cristaux**, jauge de garde qui clignote en rouge
   sous 30 %, **pièce dorée + total** en haut au centre.
@@ -131,6 +146,20 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   des doublons). Sans serveur : la sauvegarde est locale à l'appareil, comme une
   sauvegarde de jeu console. La dépendance `PWA` est chargée avant `main.js` et le moteur
   y accède de façon défensive (`typeof PWA !== 'undefined'`).
+- **KOJO, orbes et malédiction** : l'orbe rouge (`ORB_*`) vole jusqu'à 88 px puis
+  **détonne en zone** (rayon 27 px) : dégâts + recul radial pour tous les ennemis dans le
+  souffle (`detonate`). L'orbe maudit (`CURSE_*`) file jusqu'à 116 px et, s'il touche, la
+  victime affiche **400 % pendant 180 cadres (3 s)** : ses vrais dégâts sont mis de côté
+  (`curseSave`), chaque coup reçu s'y accumule, et tout revient à la fin du sort — la
+  malédiction n'ajoute donc pas de vrais dégâts, elle rend la victime ultra sensible au
+  moindre coup. Bloqué par la parade : rien du tout. En ligne, les orbes adverses
+  détonnent en visuel pur et les dégâts réels arrivent par messages `hit` signés.
+- **Attribution des pièces en ligne** : chaque source de dégâts (mêlée, onde, flèche,
+  laser, orbe, souffle d'explosion) mémorise `lastHitBy` chez l'attaquant ET chez la
+  victime ; au KO, la **machine de la victime signe le message** (`ko` avec `hb`) et la
+  machine du tueur crédite la pièce même si le KO a eu lieu chez l'adversaire — c'est ce
+  qui corrigeait le bug « mon ami me tue et ne gagne pas de pièces ». Repli compatible :
+  sans signature, l'attaquant se fie à sa propre mémoire.
 - Sons chiptune générés via Web Audio API ; **deux musiques instrumentales de Pink Sound
   (Pixabay)** servies en MP3 dans `js/` (à côté du code du jeu) et décodées par le navigateur
   (Web Audio) :

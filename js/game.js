@@ -1,7 +1,7 @@
 'use strict';
 /* Parallel Worlds — moteur de jeu : physique, combat, IA, HUD, réseau
    Salon jusqu'à 4 combattants (solo avec IA ou en ligne en étoile via l'hôte),
-   8 personnages collectionnables (NOVA au départ, les 7 autres via la gacha),
+   9 personnages collectionnables (NOVA au départ, les 8 autres via la gacha),
    duel de rythme conservé. Économie : 1 KO du joueur local = 1 pièce. */
 
 // ----- Réglages de gameplay -----
@@ -35,13 +35,22 @@ const SPECIAL_DMG = 13, SPECIAL_BASE = 3.6, SPECIAL_GROWTH = 0.075;
 const WAVE_SPEED = 3.4, WAVE_DIST = 64, WAVE_DMG = 5, WAVE_BASE = 1.8, WAVE_GROWTH = 0.02;
 const LASER_HOT = 6, LASER_LIFE = 16;   // cadres où le laser frappe / durée visuelle
 
+// ----- Orbes de KOJO, le dieu déchu -----
+// J : orbe rouge qui EXPLOSE en zone et propulse tout ce qu'il touche (recul
+//     radial renforcé, le souffle frappe tous les ennemis dans le rayon).
+// K : orbe violet maudit — la victime passe à 400 % pendant 3 s (n'importe quel
+//     coup l'envoie voler), puis retrouve ses dégâts réels d'avant-coup.
+const ORB_SPEED = 3.0, ORB_DIST = 88, ORB_DMG = 7, ORB_BASE = 4.1, ORB_GROWTH = 0.032, ORB_RAD = 27;
+const CURSE_SPEED = 2.6, CURSE_DIST = 116, CURSE_DMG = 5, CURSE_MS = 180, CURSE_PCT = 400;
+
 // ----- Personnages -----
 // speed : vitesse de déplacement · acc : accélération · jmp : hauteur de saut
 // atk : vitesse des animations d'attaque · chg : durée de charge
 // out : dégâts infligés (et recul) · inn : dégâts encaissés · kbIn : recul encaissé
 // rq : attaque rapide = onde à distance · rs : spéciale = laser à distance
 // wDist/wSpeed/wDmg : portée, vitesse et dégâts de l'onde · lHot/lDmg : laser
-// Ordre = puissance croissante : les 5 derniers (VOLT → ÉCLIPSE) se gagnent
+// orb : J = orbe rouge explosif (KOJO) · curse : K = orbe violet à 400 % (KOJO)
+// Ordre = puissance croissante : les 6 derniers (VOLT → KOJO) se gagnent
 // à la gacha, de plus en plus forts et de plus en plus rares.
 const CHAR_DEFS = [
   {
@@ -86,6 +95,12 @@ const CHAR_DEFS = [
     desc: "L'apothéose : onde dévorante, laser annihilateur, charge éclair. Le vide entre les mondes — 3 % seulement !",
     speed: 1.18, acc: 1.22, jmp: 1.12, atk: 0.78, chg: 0.7, out: 1.4, inn: 0.85, kbIn: 0.9,
     caster: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15
+  },
+  {
+    id: 'kojo', name: 'KOJO', tag: 'DIVIN',
+    desc: "Le dieu déchu : orbe rouge explosif (J) qui propulse tout, orbe maudit (K) qui fige l'ennemi à 400 % pendant 3 s — 2 % seulement !",
+    speed: 1.1, acc: 1.15, jmp: 1.06, atk: 0.9, chg: 0.85, out: 1.05, inn: 0.95, kbIn: 0.95,
+    caster: true, rq: true, rs: true, orb: true, curse: true
   }
 ];
 
@@ -221,6 +236,8 @@ class Fighter {
     this.dropT = 0;
     this.jumpBuf = 0;
     this.lastHitBy = -1;   // slot du dernier agresseur (attribution du kill → pièce)
+    this.curseT = 0;       // malédiction de KOJO : cadres restants à 400 %
+    this.curseSave = 0;    // dégâts réels mis de côté pendant la malédiction
   }
   get busy() {
     return this.state === 'attack' || this.state === 'special' || this.state === 'charge';
@@ -282,6 +299,11 @@ class Fighter {
     if (this.hurtFlash > 0) this.hurtFlash--;
     if (this.dropT > 0) this.dropT--;
     if (this.jumpBuf > 0) this.jumpBuf--;
+    if (this.curseT > 0) {
+      this.curseT--;
+      // fin de la malédiction : la jauge retombe aux dégâts réels (accumulés dessous)
+      if (this.curseT === 0) this.damage = Math.min(999, this.curseSave);
+    }
     if (inp.jump) this.jumpBuf = JUMP_BUFFER;
     if (this.guardLock > 0) this.guardLock--;
     if (this.state !== 'block') this.guard = Math.min(100, this.guard + GUARD_REGEN);
@@ -452,6 +474,15 @@ class Bot {
       const dir = dx > 0 ? -1 : 1;
       out[dir > 0 ? 'right' : 'left'] = true;
       this.hold = 8;
+      this.hdir = dir;
+      return out;
+    }
+    // maudit à 400 % par KOJO : garder ses distances jusqu'à la fin de la malédiction
+    if (me.curseT > 0 && adx < 86) {
+      const dir = dx > 0 ? -1 : 1;   // fuir le plus loin possible
+      out[dir > 0 ? 'right' : 'left'] = true;
+      if (me.onGround && Math.random() < 0.25) out.jump = true;
+      this.hold = 6;
       this.hdir = dir;
       return out;
     }
@@ -691,11 +722,13 @@ class Game {
       const mine = this.mode === 'solo' || f.pid === this.me;
       if (!mine) continue;
       if (f.state === 'attack' && f.stateT === f.ASU) {
-        if (f.char.rq) this.spawnWave(f);
+        if (f.char.orb) this.spawnOrb(f);
+        else if (f.char.rq) this.spawnWave(f);
         else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: false, life: 9, t: 0, pid: f.pid, acc: fighterPalette(f.charIdx, f.pid).accent });
       }
       if (f.state === 'special' && f.stateT === f.SSU) {
-        if (f.char.rs) this.fireLaser(f);
+        if (f.char.curse) this.fireCurse(f);
+        else if (f.char.rs) this.fireLaser(f);
         else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: true, life: 13, t: 0, pid: f.pid, acc: fighterPalette(f.charIdx, f.pid).accent });
       }
     }
@@ -756,6 +789,44 @@ class Game {
     Sfx.wave();
   }
 
+  spawnOrb(f) {
+    // orbe rouge de KOJO : bombe filante qui explose au contact ou en fin de course
+    this.shots.push({
+      kind: 'orb',
+      x: f.x + f.facing * 7, y: Math.round(f.y - 9),
+      vx: f.facing * ORB_SPEED, dir: f.facing,
+      d: 0, maxD: ORB_DIST, life: 70,
+      slot: f.pid, charIdx: f.charIdx,
+      out: f.char.out, dmgMul: f.char.wDmg || 1,
+      ghost: false
+    });
+    Sfx.orbFire();
+  }
+
+  fireCurse(f) {
+    // orbe violet maudit de KOJO : la victime passera à 400 % pendant 3 s
+    this.shots.push({
+      kind: 'curse',
+      x: f.x + f.facing * 7, y: Math.round(f.y - 9),
+      vx: f.facing * CURSE_SPEED, dir: f.facing,
+      d: 0, maxD: CURSE_DIST, life: 90,
+      slot: f.pid, charIdx: f.charIdx,
+      out: f.char.out,
+      ghost: false
+    });
+    this.shake = Math.max(this.shake, 4);
+    Sfx.curseFire();
+    // volutes violettes à la bouche d'émission
+    for (let k = 0; k < 8; k++) {
+      this.addFx({
+        kind: 'pt', x: f.x + f.facing * 7, y: f.y - 9,
+        vx: f.facing * (0.8 + Math.random() * 2), vy: (Math.random() * 2 - 1) * 1.4,
+        life: 12 + (Math.random() * 6 | 0), t: 0, s: Math.random() < 0.5 ? 1 : 2,
+        c: Math.random() < 0.5 ? '#ffffff' : '#b06cff'
+      });
+    }
+  }
+
   fireLaser(f) {
     this.beams.push({
       kind: 'laser', slot: f.pid, dir: f.facing,
@@ -788,30 +859,103 @@ class Game {
       // traînée d'étincelles
       if (!s.ghost && this.frame % 2 === 0) {
         const pal = fighterPalette(s.charIdx || 0, s.slot || 0);
-        this.addFx({ kind: 'pt', x: s.x - Math.sign(s.vx) * 3, y: s.y + (Math.random() * 5 - 2.5), vx: -s.vx * 0.12, vy: 0, life: 8, t: 0, s: 1, c: pal.accentHi });
+        this.addFx({ kind: 'pt', x: s.x - Math.sign(s.vx) * 3, y: s.y + (Math.random() * 5 - 2.5), vx: -s.vx * 0.12, vy: 0, life: 8, t: 0, s: 1, c: s.colHi || pal.accentHi });
       }
       let dead = false, struck = false;
-      if (!s.ghost) {
+      // Les orbes fantômes (adverses) détonent visuellement sur un corps : les
+      // dégâts réels arrivent séparément via « hit ». L'onde fantôme traverse.
+      const canCollide = !s.ghost || s.kind === 'orb' || s.kind === 'curse';
+      if (canCollide) {
         for (const f of this.fighters) {
           if (f.pid === s.slot || f.state === 'ko' || f.invuln > 0) continue;
           const bb = f.bbox();
           if (s.x > bb.x - 2 && s.x < bb.x + bb.w + 2 && s.y > bb.y - 1 && s.y < bb.y + bb.h + 1) {
-            const hit = { dmg: Math.round(WAVE_DMG * s.out * (s.dmgMul || 1)), base: s.base, growth: s.growth, dir: s.dir, big: false, hx: Math.round(f.x), hy: Math.round(f.y - 9), a: s.slot };
-            if (this.mode === 'online' && f.pid !== this.me) this.net.sendTo(f.pid, { t: 'hit', h: hit });
-            else this.applyHit(f, hit, this.fighters[s.slot]);
-            this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: Math.random() * 6.28, c: '#ffffff', life: 12, t: 0, big: false });
-            this.addFx({ kind: 'star', x: Math.round(s.x), y: Math.round(s.y), life: 10, t: 0, big: false });
-            this.shake = Math.max(this.shake, 2);
+            if (s.ghost) {
+              this.detonate(s, true);   // orbe adverse : déflagration purement visuelle
+            } else if (s.kind === 'orb') {
+              this.detonate(s, false);  // orbe réel : explosion en zone
+            } else if (s.kind === 'curse') {
+              const hit = { dmg: Math.round(CURSE_DMG * s.out), base: 2.2 * s.out, growth: 0.03, dir: s.dir, big: false, curse: true, hx: Math.round(f.x), hy: Math.round(f.y - 9), a: s.slot };
+              if (this.mode === 'online' && f.pid !== this.me) {
+                f.lastHitBy = s.slot;   // attribution du kill : l'orbe frappe ici, on la mémorise aussi localement
+                this.net.sendTo(f.pid, { t: 'hit', h: hit });
+              }
+              else this.applyHit(f, hit, this.fighters[s.slot]);
+              this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: Math.random() * 6.28, c: '#d9bfff', life: 14, t: 0, big: false });
+            } else {
+              const hit = { dmg: Math.round(WAVE_DMG * s.out * (s.dmgMul || 1)), base: s.base, growth: s.growth, dir: s.dir, big: false, hx: Math.round(f.x), hy: Math.round(f.y - 9), a: s.slot };
+              if (this.mode === 'online' && f.pid !== this.me) {
+                f.lastHitBy = s.slot;   // attribution du kill : l'onde frappe ici, on la mémorise aussi localement
+                this.net.sendTo(f.pid, { t: 'hit', h: hit });
+              }
+              else this.applyHit(f, hit, this.fighters[s.slot]);
+              this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: Math.random() * 6.28, c: '#ffffff', life: 12, t: 0, big: false });
+              this.addFx({ kind: 'star', x: Math.round(s.x), y: Math.round(s.y), life: 10, t: 0, big: false });
+              this.shake = Math.max(this.shake, 2);
+            }
             dead = true; struck = true;
             break;
           }
         }
       }
-      if (!dead && (s.life <= 0 || s.d >= s.maxD)) dead = true;
+      if (!dead && (s.life <= 0 || s.d >= s.maxD)) {
+        dead = true;
+        if (s.kind === 'orb') this.detonate(s, s.ghost);            // bombe : explose aussi en fin de course
+        else if (s.kind === 'curse') this.cursePuff(s);              // malédiction manquée : se dissipe en gerbe violette
+      }
       if (dead) {
-        if (!struck && !s.ghost) this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: 0, c: fighterPalette(s.charIdx || 0, s.slot || 0).accentHi, life: 8, t: 0, big: false });
+        if (!struck && !s.ghost && s.kind === 'wave') this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: 0, c: fighterPalette(s.charIdx || 0, s.slot || 0).accentHi, life: 8, t: 0, big: false });
         this.shots.splice(i, 1);
       }
+    }
+  }
+
+  // explosion de l'orbe rouge : souffle en zone, dégâts + propulsion radiale
+  detonate(s, visualOnly) {
+    const X = Math.round(s.x), Y = Math.round(s.y);
+    this.addFx({ kind: 'ring', x: X, y: Y, life: 28, t: 0, a: Math.random() * 6.28 });
+    this.addFx({ kind: 'burst', x: X, y: Y, c: '#ff9d5c', rad: ORB_RAD + 6, life: 15, t: 0 });
+    const DEB = ['#ff5b4a', '#ff9d5c', '#ffd76e', '#ffffff'];
+    for (let k = 0; k < 14; k++) {
+      const a = Math.random() * 6.28, sp = 1 + Math.random() * 3.2;
+      this.addFx({
+        kind: 'pt', x: X, y: Y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, grav: 0.12,
+        life: 16 + (Math.random() * 9 | 0), t: 0, s: 1 + (Math.random() * 2 | 0),
+        c: DEB[k & 3]
+      });
+    }
+    this.shake = Math.max(this.shake, 7);
+    this.flash = Math.max(this.flash, 3);
+    Sfx.explosion();
+    if (visualOnly) return;   // orbe adverse : le spectacle suffit (les dégâts arrivent via t/hit)
+    // zone de souffle : tout ennemi dans le rayon est propulsé hors du blast
+    for (const f of this.fighters) {
+      if (f.pid === s.slot || f.state === 'ko' || f.invuln > 0) continue;
+      const dx = f.x - s.x, dy = (f.y - 9) - s.y;
+      if (dx * dx + dy * dy > ORB_RAD * ORB_RAD) continue;
+      const dir = dx === 0 ? s.dir : (dx > 0 ? 1 : -1);   // recul radial : on fuit l'explosion
+      const hit = {
+        dmg: Math.round(ORB_DMG * s.out * (s.dmgMul || 1)),
+        base: ORB_BASE * s.out, growth: ORB_GROWTH * s.out,
+        dir: dir, big: false, boom: true,
+        hx: Math.round(f.x), hy: Math.round(f.y - 9), a: s.slot
+      };
+      if (this.mode === 'online' && f.pid !== this.me) {
+        f.lastHitBy = s.slot;   // attribution du kill : le souffle frappe ici aussi
+        this.net.sendTo(f.pid, { t: 'hit', h: hit });
+      }
+      else this.applyHit(f, hit, this.fighters[s.slot]);
+    }
+  }
+
+  // l'orbe violet manque sa cible : gerbe spectrale sans dégâts
+  cursePuff(s) {
+    const X = Math.round(s.x), Y = Math.round(s.y);
+    this.addFx({ kind: 'burst', x: X, y: Y, c: '#b06cff', rad: 14, life: 12, t: 0 });
+    for (let k = 0; k < 6; k++) {
+      const a = Math.random() * 6.28, sp = 0.6 + Math.random() * 1.6;
+      this.addFx({ kind: 'pt', x: X, y: Y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 12 + (Math.random() * 6 | 0), t: 0, s: 1, c: k % 2 ? '#b06cff' : '#e2ccff' });
     }
   }
 
@@ -828,7 +972,10 @@ class Game {
           if (bb.x + bb.w > xa && bb.x < xb && bb.y <= b.y + 3 && bb.y + bb.h >= b.y - 3) {
             b.hitIds[f.pid] = 1;
             const hit = { dmg: Math.round(SPECIAL_DMG * b.out * (b.dmgMul || 1)), base: SPECIAL_BASE, growth: SPECIAL_GROWTH, dir: b.dir, big: true, hx: Math.round(f.x), hy: b.y, a: b.slot };
-            if (this.mode === 'online' && f.pid !== this.me) this.net.sendTo(f.pid, { t: 'hit', h: hit });
+            if (this.mode === 'online' && f.pid !== this.me) {
+              f.lastHitBy = b.slot;   // attribution du kill : le laser frappe ici, on la mémorise aussi localement
+              this.net.sendTo(f.pid, { t: 'hit', h: hit });
+            }
             else this.applyHit(f, hit, this.fighters[b.slot]);
             this.addFx({ kind: 'spark', x: hit.hx, y: b.y, a: Math.random() * 6.28, c: '#ffffff', life: 14, t: 0, big: true });
             this.addFx({ kind: 'star', x: hit.hx, y: b.y, life: 14, t: 0, big: true });
@@ -907,7 +1054,21 @@ class Game {
       growth *= 0.22;
       def.guard -= 12;
     }
-    def.damage = Math.min(999, def.damage + dmg);
+    if (hit.curse && !blocked) {
+      // malédiction de KOJO : la jauge grimpe à 400 % pendant 3 s. Les dégâts
+      // réels (orbe inclus) passent dessous et reviennent à la fin du sort.
+      def.curseSave = Math.min(999, def.damage + dmg);
+      def.damage = CURSE_PCT;
+      def.curseT = CURSE_MS;
+      this.addFx({ kind: 'ring', x: Math.round(def.x), y: Math.round(def.y - 9), life: 24, t: 0, a: Math.random() * 6.28 });
+      this.addMsg('MALÉDICTION : 400 % PENDANT 3 S !', 70);
+      Sfx.curseOn();
+    } else if (def.curseT > 0) {
+      // touché sous la malédiction : la jauge reste à 400 %, les dégâts s'accumulent dessous
+      def.curseSave = Math.min(999, def.curseSave + dmg);
+    } else {
+      def.damage = Math.min(999, def.damage + dmg);
+    }
     const kb = Math.min(12, base + def.damage * growth) * def.char.kbIn;
     if (blocked) {
       def.vx = hit.dir * kb;
@@ -978,7 +1139,9 @@ class Game {
     this.flash = 7;
     this.shake = 12;
     Sfx.ko();
-    if (this.mode === 'online') this.net.send({ t: 'ko', i: f.pid, x: ex, y: ey });
+    // attribution signée : la machine de la victime sait qui a frappé en dernier
+    // (elle applique tous les coups reçus via « hit » et le duel) — c'est la source de vérité.
+    if (this.mode === 'online') this.net.send({ t: 'ko', i: f.pid, x: ex, y: ey, hb: f.lastHitBy });
     // kill attribué : dernier agresseur = joueur local → 1 pièce (via main.js)
     if (f.pid !== this.me && f.lastHitBy === this.me && this.onKill) this.onKill(f);
     this.checkMatchEnd();
@@ -1003,6 +1166,8 @@ class Game {
         f.hitstun = 0;
         f.hurtFlash = 0;
         f.lastHitBy = -1;   // nouvelle vie : on repart de zéro
+        f.curseT = 0;        // la malédiction ne survit pas à une élimination
+        f.curseSave = 0;
       }
     }
   }
@@ -1345,7 +1510,9 @@ class Game {
         dmg: Math.round(f.damage),
         k: f.stocks,
         g: Math.round(f.guard),
-        hf: f.hurtFlash
+        hf: f.hurtFlash,
+        cu: f.curseT,          // malédiction de KOJO : cadres restants à 400 %
+        cs: Math.round(f.curseSave)
       }
     });
   }
@@ -1367,10 +1534,16 @@ class Game {
         r.tvy = d.vy || 0;
         if (f.state !== d.s) {
           f.stateT = 0;
+          // réapparition distante : nouvelle vie, l'attribution du kill repart de zéro
+          if (f.state === 'ko' && d.s === 'fall') { f.lastHitBy = -1; f.curseT = 0; f.curseSave = 0; }
           if (d.s === 'hurt') f.hurtFlash = 8;
           if (d.s === 'attack') {
             const ch = CHAR_DEFS[f.charIdx] || CHAR_DEFS[0];
-            if (ch.rq) {
+            if (ch.orb) {
+              // orbe rouge adverse : bombe fantôme, détonation purement visuelle (les dégâts arrivent via t/hit)
+              this.shots.push({ kind: 'orb', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * ORB_SPEED, dir: d.f || 1, d: 0, maxD: ORB_DIST, life: 70, slot: i, charIdx: f.charIdx, ghost: true });
+              Sfx.orbFire();
+            } else if (ch.rq) {
               // onde adverse : double fantôme, purement visuel (les dégâts arrivent via t/hit)
               this.shots.push({ kind: 'wave', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * WAVE_SPEED * (ch.wSpeed || 1), dir: d.f || 1, d: 0, maxD: WAVE_DIST * (ch.wDist || 1), life: 60, slot: i, charIdx: f.charIdx, ghost: true });
               Sfx.wave();
@@ -1381,7 +1554,11 @@ class Game {
           }
           if (d.s === 'special') {
             const ch = CHAR_DEFS[f.charIdx] || CHAR_DEFS[0];
-            if (ch.rs) {
+            if (ch.curse) {
+              // orbe maudit adverse : fantôme violet, purement visuel (la malédiction arrive via t/hit)
+              this.shots.push({ kind: 'curse', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * CURSE_SPEED, dir: d.f || 1, d: 0, maxD: CURSE_DIST, life: 90, slot: i, charIdx: f.charIdx, ghost: true });
+              Sfx.curseFire();
+            } else if (ch.rs) {
               // laser adverse : faisceau fantôme, purement visuel
               this.beams.push({ kind: 'laser', slot: i, dir: d.f || 1, x0: Math.round(f.x + (d.f || 1) * 6), y: Math.round(f.y - 9), t: 0, life: LASER_LIFE, hot: Math.round(LASER_HOT * (ch.lHot || 1)), ghost: true });
               this.flash = Math.max(this.flash, 3);
@@ -1400,6 +1577,7 @@ class Game {
         if (d.k !== undefined) f.stocks = d.k | 0;
         if (d.g !== undefined) f.guard = d.g | 0;
         if (d.hf !== undefined) f.hurtFlash = d.hf | 0;   // synchro du flash blanc de dégâts
+        if (d.cu !== undefined) { f.curseT = d.cu | 0; f.curseSave = d.cs | 0; }   // synchro de la malédiction 400 %
         this.checkMatchEnd();
         break;
       }
@@ -1421,8 +1599,11 @@ class Game {
           f.state = 'ko';
           f.stateT = 0;
           f.stocks = Math.max(0, f.stocks - 1);
-          // KO distant confirmé : s'il m'est attribué (dernier agresseur), 1 pièce
-          if (f.pid !== this.me && f.lastHitBy === this.me && this.onKill) this.onKill(f);
+          // KO distant confirmé : attribution signée par la machine de la victime (hb).
+          // Repli sur la mémoire locale si le message vient d'une version antérieure.
+          const hb = (m.hb !== undefined) ? (m.hb | 0) : f.lastHitBy;
+          f.lastHitBy = hb;   // notre copie locale reste cohérente pour la suite
+          if (f.pid !== this.me && hb === this.me && this.onKill) this.onKill(f);
         }
         const ex = Math.max(10, Math.min(VIEW_W - 10, (m.x !== undefined) ? m.x : (f ? f.x : VIEW_W / 2)));
         const ey = Math.max(10, Math.min(VIEW_H - 10, (m.y !== undefined) ? m.y : (f ? f.y : 100)));
@@ -1586,7 +1767,7 @@ class Game {
       const own = PWA.ownedIdx();
       if (own.length) {
         mk = own.slice(0, 3);
-        for (const p of [1, 2, 3, 4, 5, 6, 7, 0]) {
+        for (const p of [1, 2, 3, 4, 5, 6, 7, 8, 0]) {
           if (mk.length >= 3) break;
           if (mk.indexOf(p) === -1) mk.push(p);
         }

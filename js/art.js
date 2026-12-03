@@ -82,6 +82,10 @@ function fighterPalette(charIdx, slot) {
     // ÉCLIPSE : le vide entre les mondes — silhouette d'ombre, couronne dorée, rose corona
     return { skin: '#3a2b4e', skinHi: '#5c4378', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ff6ea8', accentHi: '#ffc9de', hair: '#14101f', hairHi: '#3a2b4e', eye: '#ffd76e' };
   }
+  if (charIdx === 8) {
+    // KOJO : le dieu déchu — peau d'ivoire, chevelure d'argent, or divin, œil violet
+    return { skin: '#f7e8c9', skinHi: '#fff7e0', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ffd76e', accentHi: '#fff3c4', hair: '#e8e4d9', hairHi: '#fffdf0', eye: '#b06cff' };
+  }
   // NOVA : peau et cheveux propres au slot, tenue teintée
   return { skin: SLOT_SKIN[s], skinHi: '#ffe3c4', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ffcf4d', accentHi: '#ffe89a', hair: SLOT_HAIR[s], hairHi: '#3f5580', eye: '#1a1c2c' };
 }
@@ -651,6 +655,16 @@ function drawFighter(ctx, f, t) {
     R.push({ x: 0, y: hy - 6, w: 1, h: 2, c: C(col.accent) });
     R.push({ x: 2, y: hy - 5, w: 1, h: 1, c: C(col.accentHi) });
     if (!flash && t % 9 < 4) R.push({ x: -8, y: ty + 3, w: 1, h: 1, c: col.accentHi });
+  } else if (ci === 8) {
+    // KOJO : cape céleste d'ivoire + écharpe d'or + halo divin
+    const wob3 = Math.round(Math.sin(t / 7));
+    R.push({ x: -6, y: ty - 1, w: 3, h: 9, c: C('#f2ead4') });
+    R.push({ x: -6, y: ty + 8, w: 2, h: 2, c: C('#d9cfae') });
+    R.push({ x: -4, y: ty + 2 + wob3, w: 2, h: 1, c: C(col.accent) });
+    R.push({ x: -6, y: ty + 3 + wob3, w: 2, h: 1, c: C(col.accentHi) });
+    R.push({ x: -3, y: hy - 4, w: 2, h: 1, c: C(col.accent) });
+    R.push({ x: 2, y: hy - 4, w: 2, h: 1, c: C(col.accent) });
+    R.push({ x: -1, y: hy - 5, w: 3, h: 1, c: C(col.accentHi) });
   }
 
   // bras selon la pose (poings larges pour TITAN)
@@ -694,8 +708,8 @@ function drawFighter(ctx, f, t) {
     px(ctx, 5, gy + gh - 1, 2, 1, col.mainD);
   }
 
-  // mages (PRISME / VORTEX / ÉCLIPSE) : orbe flottant près de la main + ligne de visée pendant la charge
-  if ((ci === 2 || ci === 6 || ci === 7) && !flash) {
+  // mages (PRISME / VORTEX / ÉCLIPSE / KOJO) : orbe flottant près de la main + ligne de visée pendant la charge
+  if ((ci === 2 || ci === 6 || ci === 7 || ci === 8) && !flash) {
     const ox = 6, oy2 = ty - 2 + Math.round(Math.sin(t / 9) * 1.5);
     px(ctx, ox, oy2, 3, 3, '#1a1c2c');
     px(ctx, ox, oy2, 2, 2, col.accent);
@@ -709,6 +723,29 @@ function drawFighter(ctx, f, t) {
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  // KOJO : orbes jumeaux — rouge et violet tournent autour de lui (ses deux attaques)
+  if (ci === 8 && !flash) {
+    const oa = t / 9;
+    px(ctx, Math.cos(oa) * 8 - 1, -9 + Math.sin(oa) * 4 - 1, 2, 2, '#ff5b4a');
+    px(ctx, Math.cos(oa + 3.14) * 8 - 1, -9 + Math.sin(oa + 3.14) * 4 - 1, 2, 2, '#b06cff');
+  }
+
+  // aura de malédiction : la victime de KOJO crépite de violet pendant les 3 s à 400 %
+  if (f.curseT > 0) {
+    const fl = Math.floor(t / 3) % 2;
+    ctx.globalAlpha = 0.28 + 0.18 * fl;
+    ctx.strokeStyle = '#b06cff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, -9, 11 + fl, 0, 6.2832);
+    ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = t / 7 + i * 2.09;
+      px(ctx, Math.cos(a) * 10 - 1, -9 + Math.sin(a) * 10 - 1, 2, 2, i === fl ? '#e2ccff' : '#b06cff');
+    }
+    ctx.globalAlpha = 1;
   }
 
   // halo de charge de l'attaque spéciale (orbes + particules convergentes)
@@ -882,6 +919,33 @@ function drawEffect(ctx, e) {
     ctx.globalAlpha = hot ? 0.6 : 0.5 * (1 - p);
     px(ctx, ex - 4, e.y - coreH - 5 + jit, 9, coreH * 2 + 10, m.main);
     ctx.globalAlpha = 1;
+  } else if (e.kind === 'orb') {
+    // orbe rouge de KOJO : bombe de feu pulsante, traînée de flammes
+    const d = e.dir || 1;
+    const hot = Math.floor((e.life || 0) / 2) % 2 === 0;
+    ctx.globalAlpha = 0.7;
+    px(ctx, X - d * 5, Y - 2, 3, 4, '#c93a2e');
+    ctx.globalAlpha = 0.42;
+    px(ctx, X - d * 8, Y - 1, 3, 2, '#a82a20');
+    ctx.globalAlpha = 1;
+    px(ctx, X - 3, Y - 4, 7, 9, '#8f2a20');
+    px(ctx, X - 2, Y - 3, 5, 7, hot ? '#ff5b4a' : '#f04a3a');
+    px(ctx, X - 1, Y - 2, 3, 5, hot ? '#ff9d7c' : '#ff8a6a');
+    px(ctx, X - 1 + (d > 0 ? 1 : 0), Y - 1, 2, 2, '#ffffff');
+  } else if (e.kind === 'curse') {
+    // orbe maudit de KOJO : sphère violette qui tourbillonne, cœur blanc
+    const d = e.dir || 1;
+    const pu = Math.floor((e.life || 0) / 3) % 2;
+    ctx.globalAlpha = 0.5 + 0.2 * pu;
+    px(ctx, X - d * 5, Y - 2, 3, 4, '#6a3fa8');
+    ctx.globalAlpha = 1;
+    px(ctx, X - 3, Y - 4, 7, 9, '#3d2466');
+    px(ctx, X - 2, Y - 3, 5, 7, pu ? '#b06cff' : '#9a54f0');
+    px(ctx, X - 1, Y - 2, 3, 5, '#d9bfff');
+    px(ctx, X - 1, Y - 1, 2, 2, '#ffffff');
+    const a = (e.life || 0) / 2.5;
+    px(ctx, X - 1 + Math.cos(a) * 5, Y - 1 + Math.sin(a) * 5, 1, 1, '#e2ccff');
+    px(ctx, X - 1 - Math.cos(a) * 5, Y - 1 - Math.sin(a) * 5, 1, 1, '#b06cff');
   } else if (e.kind === 'dust') {
     ctx.globalAlpha = 0.8 * (1 - p);
     const sz = e.small ? 1 : 2;
@@ -1063,6 +1127,18 @@ function drawMiniFace(ctx, x, y, col, facing, charIdx) {
     px(ctx, fx, fy + 6, 12, 4, '#241a3e');
     px(ctx, facing > 0 ? fx + 7 : fx + 4, fy + 7, 1, 2, col.eye);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
+  } else if (ci === 8) {
+    // KOJO : halo d'or, chevelure d'argent, yeux violets
+    px(ctx, fx + 1, fy - 2, 12, 1, col.accent);       // halo divin
+    px(ctx, fx, fy - 1, 1, 1, col.accentHi);
+    px(ctx, fx + 13, fy - 1, 1, 1, col.accentHi);
+    px(ctx, fx - 1, fy, 14, 4, col.hair);
+    px(ctx, fx - 1, fy, 14, 1, col.hairHi);
+    px(ctx, fx, fy + 4, 12, 9, col.skin);
+    px(ctx, fx, fy + 4, 12, 1, col.skinHi);
+    px(ctx, fx - 1, fy + 3, 14, 2, col.main);
+    px(ctx, facing > 0 ? fx + 7 : fx + 4, fy + 7, 2, 2, col.eye);   // œil violet
+    px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else {
     // NOVA : visage d'origine
     px(ctx, fx - 1, fy, 14, 4, col.hair);
@@ -1120,7 +1196,7 @@ function drawPlayerHUD(ctx, f, x, label, right, oy) {
   const dy = y0 + 24 + Math.round((pop - 1) * 6);
   ctx.fillStyle = '#1a1c2c';
   ctx.fillText(dtxt, tx + 1, dy + 1);
-  ctx.fillStyle = dmgColor(f.damage);
+  ctx.fillStyle = f.curseT > 0 ? '#b06cff' : dmgColor(f.damage);   // maudit : la jauge clignote violet
   ctx.fillText(dtxt, tx, dy);
   // vies : cristaux
   for (let i = 0; i < 3; i++) {
@@ -1159,7 +1235,8 @@ function drawCharPreview(cv, charIdx) {
     fighterPalette(4, 1),      // ORION
     fighterPalette(5, 2),      // GAÏA
     fighterPalette(6, 3),      // VORTEX
-    fighterPalette(7, 0)       // ÉCLIPSE
+    fighterPalette(7, 0),      // ÉCLIPSE
+    fighterPalette(8, 1)       // KOJO
   ];
   const f = {
     x: 0, y: 0, facing: 1, state: 'idle', stateT: 4, invuln: 0, hurtFlash: 0,
@@ -1229,6 +1306,11 @@ const Sfx = {
   legend() { this.tone(523, 784, 0.16, 'square', 0.24); this.tone(659, 988, 0.16, 'square', 0.2); this.tone(784, 1568, 0.3, 'square', 0.26); },
   wave() { this.tone(760, 220, 0.12, 'square', 0.16); this.tone(1520, 440, 0.06, 'square', 0.07); },
   laser() { this.tone(90, 30, 0.5, 'sawtooth', 0.4); this.tone(1500, 180, 0.3, 'square', 0.2); this.tone(420, 90, 0.4, 'sawtooth', 0.22); },
+  /* orbes de KOJO : l'orbe rouge part avec un coup sourd, l'orbe maudit monte
+     en sifflant, et la malédiction qui prend claque avant de pourrir le son */
+  orbFire() { this.tone(300, 90, 0.16, 'square', 0.22); this.tone(620, 180, 0.08, 'square', 0.1); },
+  curseFire() { this.tone(980, 220, 0.35, 'sawtooth', 0.2); this.tone(1960, 660, 0.22, 'sine', 0.1); },
+  curseOn() { this.tone(520, 1040, 0.12, 'square', 0.26); this.tone(1040, 130, 0.45, 'sawtooth', 0.3); },
   /* Boum 8-bit de secours (utilisé seulement si eplosion8bit.mp3 n'est pas chargé) :
      bruit blanc crénelé façon bitcrush (~7 kHz, caractère NES) + coup de caisse basse carré. */
   explosion() {
