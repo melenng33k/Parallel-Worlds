@@ -83,8 +83,8 @@ function fighterPalette(charIdx, slot) {
     return { skin: '#3a2b4e', skinHi: '#5c4378', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ff6ea8', accentHi: '#ffc9de', hair: '#14101f', hairHi: '#3a2b4e', eye: '#ffd76e' };
   }
   if (charIdx === 8) {
-    // KOJO : le dieu déchu — peau d'ivoire, chevelure d'argent, or divin, œil violet
-    return { skin: '#f7e8c9', skinHi: '#fff7e0', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ffd76e', accentHi: '#fff3c4', hair: '#e8e4d9', hairHi: '#fffdf0', eye: '#b06cff' };
+    // KOJO : le sorcier infini — peau d'ivoire, chevelure d'argent sur les yeux, combinaison sombre moulante, éclairs violets et cyan
+    return { skin: '#f7e8c9', skinHi: '#fff7e0', main: '#232a52', mainD: '#141a36', mainHi: '#3d4a85', accent: '#b06cff', accentHi: '#7cffea', hair: '#e8e4d9', hairHi: '#fffdf0', eye: '#b06cff' };
   }
   // NOVA : peau et cheveux propres au slot, tenue teintée
   return { skin: SLOT_SKIN[s], skinHi: '#ffe3c4', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ffcf4d', accentHi: '#ffe89a', hair: SLOT_HAIR[s], hairHi: '#3f5580', eye: '#1a1c2c' };
@@ -497,6 +497,56 @@ function drawStage(ctx, th, t) {
   }
 }
 
+/* ---------- Sprite KOJO : l'image pixel art fournie par le joueur, intégrée TELLE QUELLE ----------
+   Le personnage est celui de l'image donnée (fond, éclairs d'ambiance et texte rognés,
+   personnage intact). L'animation ne redessine JAMAIS le personnage : elle transforme
+   la pose (flottement, inclinaisons, miroir selon la direction) et la version blanche
+   du sprite sert de flash de dégât. */
+var KOJO_PNG = 'data:image/png;base64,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';
+var KOJOSPR = { ready: false, cv: null, flashCv: null, w: 0, h: 0, _tried: false };
+function initKojoSprite() {
+  if (KOJOSPR._tried || typeof document === 'undefined' || typeof Image === 'undefined') return;
+  KOJOSPR._tried = true;
+  const img = new Image();
+  img.onload = function () {
+    const cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(img, 0, 0);
+    const fc = document.createElement('canvas');
+    fc.width = img.width; fc.height = img.height;
+    const fcx = fc.getContext('2d');
+    fcx.drawImage(cv, 0, 0);
+    fcx.globalCompositeOperation = 'source-in';
+    fcx.fillStyle = '#ffffff';
+    fcx.fillRect(0, 0, fc.width, fc.height);
+    KOJOSPR.cv = cv; KOJOSPR.flashCv = fc; KOJOSPR.w = img.width; KOJOSPR.h = img.height;
+    KOJOSPR.ready = true;
+  };
+  img.src = KOJO_PNG;
+}
+/* pose animée du sprite : ancré aux pieds, flottement divin à l'arrêt, inclinaisons en action */
+function drawKojoSprite(ctx, f, t, s, flash, running) {
+  const K = KOJOSPR;
+  let dy = 0, rot = 0, sx = 1, sy = 1;
+  if (running) { rot = 0.16; dy = Math.sin(t / 4); }
+  else if (s === 'jump') rot = -0.09;
+  else if (s === 'fall') rot = 0.07;
+  else if (s === 'attack' && f.stateT >= f.ASU) { rot = 0.2; dy = 1; }
+  else if (s === 'special' && f.stateT >= f.SSU) { rot = 0.13; dy = -1.2; }
+  else if (s === 'charge') { dy = 2.5; sy = 0.93; sx = 1.04; }
+  else if (s === 'block') { dy = 1; sx = 0.94; sy = 0.97; }
+  else if (s === 'hurt') rot = -0.14;
+  else { dy = Math.sin(t / 22) * 1.3; rot = Math.sin(t / 31) * 0.035; }   // idle : flottement divin
+  ctx.save();
+  ctx.translate(0, dy);
+  ctx.rotate(rot);
+  if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.drawImage(flash ? K.flashCv : K.cv, -K.w / 2, -K.h + 2, K.w, K.h);
+  ctx.restore();
+}
+
 /* ---------- Combattant pixel art (8 personnages) ----------
    NOVA (0) : combattant équilibré d'origine — écharpe flottante.
    TITAN (1) : colosse de pierre — torse massif, épaulières, poings larges.
@@ -505,7 +555,8 @@ function drawStage(ctx, th, t) {
    ORION (4) : chasseur — queue de cheval, épaulière, spécial au corps à corps.
    GAÏA (5) : gardienne — cuirasse, jupe de feuillage, couronne de ronces.
    VORTEX (6) : tempête — robe de mage, chapeau pointu.
-   ÉCLIPSE (7) : divin — cape d'ombre, couronne d'éclipse. */
+   ÉCLIPSE (7) : divin — cape d'ombre, couronne d'éclipse.
+   KOJO (8) : sorcier infini — combinaison sombre à col haut, chevelure d'argent couvrant les yeux, éclairs violets et cyan. */
 function drawFighter(ctx, f, t) {
   if (!f || f.state === 'ko') return;
   if (f.invuln > 0 && Math.floor(t / 5) % 2 === 0) return;
@@ -532,8 +583,10 @@ function drawFighter(ctx, f, t) {
   const big = ci === 1 || ci === 5;       // TITAN et GAÏA : silhouettes massives
   const cw = big ? 3 : 2;     // largeur des jambes
   const lbx = big ? 0 : 1;
+  const kojoSpr = ci === 8 && KOJOSPR.ready;   // KOJO : sprite image (corps procédural en secours)
 
   // jambes
+  if (!kojoSpr) {
   let la = { x: -3, y: -5, w: cw, h: 5 }, lb = { x: lbx, y: -5, w: cw, h: 5 };
   if (running) {
     const c = Math.floor(f.stateT / 4) % 4;
@@ -544,6 +597,7 @@ function drawFighter(ctx, f, t) {
   else if (s === 'fall') { la = { x: -4, y: -5, w: cw, h: 4 }; lb = { x: big ? 1 : 2, y: -4, w: cw, h: 4 }; }
   else if (s === 'block') { la = { x: -4, y: -5, w: cw, h: 5 }; lb = { x: 0, y: -5, w: cw, h: 5 }; }
   for (const l of [la, lb]) R.push({ x: l.x, y: l.y, w: l.w, h: l.h, c: C(col.mainD) });
+  }
 
   const ty = -11 - bob - crouch + squash;
   const hy = ty - 6;
@@ -602,6 +656,27 @@ function drawFighter(ctx, f, t) {
     R.push({ x: 3, y: hy + 1, w: 1, h: 4, c: C(col.hair) });
     R.push({ x: -1, y: hy + 1, w: 4, h: 3, c: C('#241a3e') });
     if (!flash) R.push({ x: 1, y: hy + 2, w: 1, h: 1, c: col.eye });
+  } else if (ci === 8) {
+    // KOJO : corps procédural utilisé seulement si le sprite image n'est pas encore chargé
+    if (!KOJOSPR.ready) {
+    R.push({ x: -3, y: ty, w: 6, h: 6, c: C(col.main) });
+    R.push({ x: 1, y: ty + 1, w: 2, h: 5, c: C(col.mainD) });
+    R.push({ x: -3, y: ty, w: 6, h: 1, c: C(col.mainHi) });
+    R.push({ x: -1, y: ty + 4, w: 2, h: 1, c: C(col.accent) });   // boucle violette
+    R.push({ x: -2, y: hy, w: 6, h: 6, c: C(col.skin) });
+    R.push({ x: -2, y: hy, w: 6, h: 1, c: C(col.skinHi) });
+    R.push({ x: -3, y: hy - 2, w: 8, h: 3, c: C(col.hair) });
+    R.push({ x: -3, y: hy - 2, w: 8, h: 1, c: C(col.hairHi) });
+    R.push({ x: -3, y: hy + 1, w: 1, h: 4, c: C(col.hair) });     // mèches latérales longues
+    R.push({ x: 3, y: hy + 1, w: 1, h: 4, c: C(col.hair) });
+    R.push({ x: -2, y: hy + 1, w: 6, h: 2, c: C(col.hair) });     // frange d'argent sur les yeux
+    if (!flash) {                                                  // éclats violets percant la frange
+      R.push({ x: -1, y: hy + 2, w: 1, h: 1, c: col.accent });
+      R.push({ x: 2, y: hy + 2, w: 1, h: 1, c: col.accent });
+    }
+    R.push({ x: -2, y: hy + 4, w: 6, h: 1, c: C(col.mainD) });    // col haut (couvre le bas du visage)
+    R.push({ x: -3, y: hy + 5, w: 7, h: 1, c: C(col.main) });     // col évasé sur les épaules
+    }
   } else {
     // NOVA : torse + ceinture + tête + écharpe flottante en 5 segments
     R.push({ x: -3, y: ty, w: 6, h: 6, c: C(col.main) });
@@ -656,48 +731,55 @@ function drawFighter(ctx, f, t) {
     R.push({ x: 2, y: hy - 5, w: 1, h: 1, c: C(col.accentHi) });
     if (!flash && t % 9 < 4) R.push({ x: -8, y: ty + 3, w: 1, h: 1, c: col.accentHi });
   } else if (ci === 8) {
-    // KOJO : cape céleste d'ivoire + écharpe d'or + halo divin
-    const wob3 = Math.round(Math.sin(t / 7));
-    R.push({ x: -6, y: ty - 1, w: 3, h: 9, c: C('#f2ead4') });
-    R.push({ x: -6, y: ty + 8, w: 2, h: 2, c: C('#d9cfae') });
-    R.push({ x: -4, y: ty + 2 + wob3, w: 2, h: 1, c: C(col.accent) });
-    R.push({ x: -6, y: ty + 3 + wob3, w: 2, h: 1, c: C(col.accentHi) });
-    R.push({ x: -3, y: hy - 4, w: 2, h: 1, c: C(col.accent) });
-    R.push({ x: 2, y: hy - 4, w: 2, h: 1, c: C(col.accent) });
-    R.push({ x: -1, y: hy - 5, w: 3, h: 1, c: C(col.accentHi) });
+    // KOJO : chevelu hérissé du sprite de secours uniquement
+    if (!KOJOSPR.ready) {
+    const wq = Math.round(Math.sin(t / 6));
+    R.push({ x: -2 + wq, y: hy - 5, w: 1, h: 3, c: C(col.hair) });
+    R.push({ x: 0, y: hy - 6, w: 2, h: 4, c: C(col.hair) });
+    R.push({ x: 2, y: hy - 5, w: 2, h: 3, c: C(col.hair) });
+    R.push({ x: 1, y: hy - 7, w: 1, h: 2, c: C(col.hairHi) });
+    R.push({ x: 4, y: hy - 4, w: 1, h: 2, c: C(col.hairHi) });
+    }
   }
 
-  // bras selon la pose (poings larges pour TITAN)
+  // bras selon la pose (poings larges pour TITAN, manches sombres pour KOJO)
+  if (!kojoSpr) {
   const fw = big ? 3 : 2, fh = big ? 3 : 2;
+  const armC = ci === 8 ? col.main : col.skin;   // KOJO : sleeves de sa combinaison
   if (s === 'attack') {
-    if (f.stateT < f.ASU) R.push({ x: 2, y: ty - 2, w: fw, h: fh, c: C(col.skin) });
-    else { R.push({ x: 3, y: ty + 1, w: big ? 5 : 4, h: 2, c: C(col.skin) }); lean = big ? 2 : 1; }
+    if (f.stateT < f.ASU) R.push({ x: 2, y: ty - 2, w: fw, h: fh, c: C(armC) });
+    else { R.push({ x: 3, y: ty + 1, w: big ? 5 : 4, h: 2, c: C(armC) }); lean = big ? 2 : 1; }
   } else if (s === 'special') {
     if (f.stateT < f.SSU) {
-      R.push({ x: -1, y: ty - 3, w: fw, h: fh, c: C(col.skin) });
-      R.push({ x: 1, y: ty - 2, w: fw, h: fh, c: C(col.skin) });
-    } else { R.push({ x: 3, y: ty, w: 5, h: 2, c: C(col.skin) }); lean = 2; }
+      R.push({ x: -1, y: ty - 3, w: fw, h: fh, c: C(armC) });
+      R.push({ x: 1, y: ty - 2, w: fw, h: fh, c: C(armC) });
+    } else { R.push({ x: 3, y: ty, w: 5, h: 2, c: C(armC) }); lean = 2; }
   } else if (s === 'charge') {
-    R.push({ x: -5, y: ty + 1, w: fw, h: fh, c: C(col.skin) });
-    R.push({ x: 3, y: ty + 1, w: fw, h: fh, c: C(col.skin) });
+    R.push({ x: -5, y: ty + 1, w: fw, h: fh, c: C(armC) });
+    R.push({ x: 3, y: ty + 1, w: fw, h: fh, c: C(armC) });
   } else if (s === 'block') {
-    R.push({ x: 3, y: ty, w: 2, h: 3, c: C(col.skin) });
+    R.push({ x: 3, y: ty, w: 2, h: 3, c: C(armC) });
   } else if (running) {
     const c = Math.floor(f.stateT / 4) % 4;
     const st = [-1, 0, 1, 0][c];
-    R.push({ x: -4 + st, y: ty + 1, w: 1, h: 3, c: C(col.skin) });
-    R.push({ x: 3 + st, y: ty + 1, w: 1, h: 3, c: C(col.skin) });
+    R.push({ x: -4 + st, y: ty + 1, w: 1, h: 3, c: C(armC) });
+    R.push({ x: 3 + st, y: ty + 1, w: 1, h: 3, c: C(armC) });
   } else if (s === 'jump' || s === 'fall') {
-    R.push({ x: 3, y: ty - 1, w: 1, h: 3, c: C(col.skin) });
-    R.push({ x: -4, y: ty, w: 1, h: 3, c: C(col.skin) });
+    R.push({ x: 3, y: ty - 1, w: 1, h: 3, c: C(armC) });
+    R.push({ x: -4, y: ty, w: 1, h: 3, c: C(armC) });
   } else {
-    R.push({ x: -4, y: ty + 1, w: 1, h: 3, c: C(col.skin) });
-    R.push({ x: 3, y: ty + 1, w: 1, h: 3, c: C(col.skin) });
+    R.push({ x: -4, y: ty + 1, w: 1, h: 3, c: C(armC) });
+    R.push({ x: 3, y: ty + 1, w: 1, h: 3, c: C(armC) });
+  }
   }
 
-  // silhouette (contour) puis couleurs
+  // silhouette (contour) puis couleurs — sautée pour le sprite image de KOJO
+  if (!kojoSpr) {
   for (const r of R) px(ctx, r.x - lean, r.y - 1, r.w + 2, r.h + 2, '#1a1c2c');
   for (const r of R) px(ctx, r.x - lean, r.y, r.w, r.h, r.c);
+  } else {
+    drawKojoSprite(ctx, f, t, s, flash, running);   // KOJO : l'image fournie, posée animée
+  }
 
   // bouclier de parade
   if (s === 'block') {
@@ -726,10 +808,24 @@ function drawFighter(ctx, f, t) {
   }
 
   // KOJO : orbes jumeaux — rouge et violet tournent autour de lui (ses deux attaques)
+  // + éclairs violets et cyan qui crépitent autour de lui (énergie du sorcier infini)
   if (ci === 8 && !flash) {
     const oa = t / 9;
     px(ctx, Math.cos(oa) * 8 - 1, -9 + Math.sin(oa) * 4 - 1, 2, 2, '#ff5b4a');
     px(ctx, Math.cos(oa + 3.14) * 8 - 1, -9 + Math.sin(oa + 3.14) * 4 - 1, 2, 2, '#b06cff');
+    const seq = Math.floor(t / 4);
+    for (let i = 0; i < 3; i++) {
+      const sd = (seq * 5 + i * 11) % 17;
+      const side = (sd % 2 === 0) ? -1 : 1;
+      const bx = side * (8 + (sd * 7) % 9);
+      const by = -20 + (sd * 3) % 16;
+      const lc = ((seq + i) % 2 === 0) ? '#b06cff' : '#7cffea';
+      ctx.globalAlpha = 0.36 + 0.36 * (((seq + i) % 3) / 2);
+      px(ctx, bx, by, 1, 3, lc);
+      px(ctx, bx - side, by + 2, 1, 3, lc);
+      px(ctx, bx - side * 2, by + 4, 1, 2, lc);
+      ctx.globalAlpha = 1;
+    }
   }
 
   // aura de malédiction : la victime de KOJO crépite de violet pendant les 3 s à 400 %
@@ -1128,16 +1224,18 @@ function drawMiniFace(ctx, x, y, col, facing, charIdx) {
     px(ctx, facing > 0 ? fx + 7 : fx + 4, fy + 7, 1, 2, col.eye);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else if (ci === 8) {
-    // KOJO : halo d'or, chevelure d'argent, yeux violets
-    px(ctx, fx + 1, fy - 2, 12, 1, col.accent);       // halo divin
-    px(ctx, fx, fy - 1, 1, 1, col.accentHi);
-    px(ctx, fx + 13, fy - 1, 1, 1, col.accentHi);
+    // KOJO : mèches d'argent hérissées, frange couvrant les yeux, col haut sombre, éclat violet
     px(ctx, fx - 1, fy, 14, 4, col.hair);
     px(ctx, fx - 1, fy, 14, 1, col.hairHi);
+    px(ctx, fx + 1, fy - 2, 2, 2, col.hair);          // mèches hérissées
+    px(ctx, fx + 5, fy - 3, 2, 3, col.hair);
+    px(ctx, fx + 9, fy - 2, 2, 2, col.hairHi);
     px(ctx, fx, fy + 4, 12, 9, col.skin);
     px(ctx, fx, fy + 4, 12, 1, col.skinHi);
-    px(ctx, fx - 1, fy + 3, 14, 2, col.main);
-    px(ctx, facing > 0 ? fx + 7 : fx + 4, fy + 7, 2, 2, col.eye);   // œil violet
+    px(ctx, fx - 1, fy + 3, 14, 2, col.main);         // col haut sombre
+    px(ctx, fx, fy + 6, 12, 3, col.hair);             // frange d'argent sur les yeux
+    px(ctx, fx, fy + 8, 12, 1, '#cfc9b8');            // ombre de frange (sépare du teint)
+    px(ctx, facing > 0 ? fx + 6 : fx + 4, fy + 7, 2, 1, '#6a3fc9');   // éclat violet sous la frange
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else {
     // NOVA : visage d'origine
@@ -1226,7 +1324,8 @@ function drawCharPreview(cv, charIdx) {
   c.clearRect(0, 0, cv.width, cv.height);
   c.save();
   c.translate(cv.width / 2 + 2, cv.height - 3);
-  c.scale(3, 3);
+  const ksc = (charIdx === 8 && KOJOSPR.ready) ? 3 * 22 / KOJOSPR.h : 3;   // KOJO image : même gabarit que les autres
+  c.scale(ksc, ksc);
   const PREV = [
     fighterPalette(0, 0),      // NOVA
     fighterPalette(1, 3),      // TITAN
@@ -1338,3 +1437,6 @@ const Sfx = {
     } catch (e) { /* audio indisponible */ }
   }
 };
+
+/* KOJO : préchargement du sprite image (sans effet hors navigateur) */
+initKojoSprite();
