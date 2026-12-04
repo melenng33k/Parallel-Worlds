@@ -5,7 +5,7 @@ const canvas = document.getElementById('game');
 const game = new Game(canvas);
 const $ = (id) => document.getElementById(id);
 
-const PANELS = ['mainPanel', 'onlinePanel', 'controlsPanel', 'soloPanel', 'lobbyNetPanel', 'gachaPanel', 'invPanel'];
+const PANELS = ['mainPanel', 'onlinePanel', 'controlsPanel', 'soloPanel', 'lobbyNetPanel', 'gachaPanel', 'invPanel', 'adminPanel'];
 function showOverlay(id, on) { $(id).classList.toggle('hidden', !on); }
 function showPanel(id) {
   for (const p of PANELS) $(p).classList.toggle('hidden', p !== id);
@@ -468,8 +468,10 @@ function renderRates() {
 function buildInvGrid() {
   const cont = $('invGrid');
   cont.innerHTML = '';
+  const adminOn = PWA.admin().on;
   CHAR_DEFS.forEach((c, i) => {
     const owned = PWA.session() ? PWA.has(c.id) : i === 0;
+    const viaAdmin = PWA.session() && adminOn && !PWA.hasReal(c.id);
     const card = document.createElement('div');
     card.className = 'charCard' + (owned ? '' : ' locked');
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
@@ -478,7 +480,8 @@ function buildInvGrid() {
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
     card.appendChild(cv); card.appendChild(nm); card.appendChild(tg);
     const tag = document.createElement('div'); tag.className = 'lockTag';
-    if (owned) { tag.style.color = '#7cff6e'; tag.textContent = 'POSSÉDÉ'; }
+    if (owned && !viaAdmin) { tag.style.color = '#7cff6e'; tag.textContent = 'POSSÉDÉ'; }
+    else if (viaAdmin) { tag.style.color = '#ffd76e'; tag.textContent = 'ADMIN'; }
     else { tag.textContent = 'GACHA !'; }
     card.appendChild(tag);
     cont.appendChild(card);
@@ -521,11 +524,58 @@ $('btnPull').onclick = () => {
 };
 
 function onAccountChanged() {
+  updateAdminUI();
   rebuildCharCards();
   buildInvGrid();
   renderRates();
   updateAccountBar();
 }
+
+/* ---------- mode admin : code 4 chiffres → tous les personnages ----------
+   Le code débloque le compte une seule fois ; ensuite le mode s'active et se
+   désactive librement depuis ce panneau (badge doré dans la barre de compte). */
+function updateAdminUI() {
+  const st = PWA.admin();
+  const badge = $('accAdmin');
+  badge.classList.toggle('hidden', !st.unlocked);
+  badge.classList.toggle('on', st.on);
+  badge.textContent = st.on ? 'MODE ADMIN' : 'ADMIN OFF';
+  $('adminLocked').classList.toggle('hidden', st.unlocked);
+  $('adminUnlocked').classList.toggle('hidden', !st.unlocked);
+  if (st.unlocked) {
+    $('adminState').textContent = st.on
+      ? 'MODE ADMIN : ACTIVÉ — les 9 personnages sont débloqués.'
+      : 'MODE ADMIN : désactivé — retour à ta collection gacha.';
+    $('btnAdminToggle').textContent = st.on ? 'DÉSACTIVER LE MODE ADMIN' : 'ACTIVER LE MODE ADMIN';
+  }
+  $('adminErr').textContent = '';
+}
+
+$('btnAdmin').onclick = () => { Sfx.ensure(); Sfx.select(); updateAdminUI(); showPanel('adminPanel'); };
+$('btnBack7').onclick = () => { showPanel('mainPanel'); updateAccountBar(); };
+
+$('btnAdminUnlock').onclick = () => {
+  Sfx.ensure();
+  const r = PWA.adminUnlock($('adminCode').value);
+  if (r.err) { $('adminErr').textContent = r.err; Sfx.locked(); return; }
+  Sfx.legend();
+  $('adminCode').value = '';
+  updateAdminUI();
+  onAccountChanged();   // reconstruit cartes + inventaire avec les 9 perso débloqués
+};
+
+$('adminCode').addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Enter') $('btnAdminUnlock').click();
+});
+
+$('btnAdminToggle').onclick = () => {
+  const r = PWA.adminSet(!PWA.admin().on);
+  if (r.err) { $('adminState').textContent = r.err; Sfx.locked(); return; }
+  Sfx.select();
+  updateAdminUI();
+  onAccountChanged();
+};
 
 /* KO attribué au joueur local → 1 pièce + effet doré (câblé par game.js) */
 game.onKill = (f) => {

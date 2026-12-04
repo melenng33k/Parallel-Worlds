@@ -143,6 +143,22 @@ input#joinCode:focus { border-color: var(--accent); }
   justify-content: space-between;
 }
 .accountBar #accName { color: var(--accent); letter-spacing: 1px; }
+.accountBar #btnAdmin { margin-left: auto; }
+
+/* ---------- mode admin ---------- */
+.adminBadge {
+  font-size: 8px; letter-spacing: 1px; color: #5a6288;
+  border: 1px solid #3a4168; padding: 3px 6px;
+}
+.adminBadge.on { color: var(--gold); border-color: var(--gold); animation: adminPulse 1.6s steps(2) infinite; }
+@keyframes adminPulse { 50% { opacity: .55; } }
+#adminPanel input {
+  font-family: inherit; font-size: 11px; letter-spacing: 4px; text-align: center;
+  color: var(--gold); background: #0b0e1c; border: 3px solid #2a3052; padding: 10px;
+  width: 250px; outline: none; margin-bottom: 4px;
+}
+#adminPanel input:focus { border-color: var(--gold); }
+#adminUnlocked .btn { margin-top: 6px; }
 
 /* ---------- gacha & inventaire ---------- */
 .coinLine { font-size: 11px; color: var(--gold); letter-spacing: 1px; }
