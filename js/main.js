@@ -149,9 +149,21 @@ $('aiPrev').onclick = () => { soloAIs = Math.max(1, soloAIs - 1); updateAiLabel(
 $('aiNext').onclick = () => { soloAIs = Math.min(3, soloAIs + 1); updateAiLabel(); Sfx.select(); };
 
 $('btnSolo').onclick = () => { Sfx.ensure(); Sfx.select(); showPanel('soloPanel'); };
+/* skins exclusifs équipés : applique l'état du compte local aux combattants
+   (solo et en ligne — chaque machine rend les auras d'après son propre compte) */
+function applyLocalSkins() {
+  if (!PWA.session()) return;
+  const fs = game.fighters || [];
+  for (const f of fs) {
+    const c = CHAR_DEFS[f.charIdx || 0];
+    f.skinOn = !!(c && PWA.skinOn(c.id));
+  }
+}
+
 $('btnStartSolo').onclick = () => {
   Sfx.ensure(); Sfx.select();
   game.startSolo(soloAIs, soloCharIdx);
+  applyLocalSkins();
   showOverlay('menu', false);
 };
 $('btnBack3').onclick = () => showPanel('mainPanel');
@@ -284,6 +296,7 @@ $('btnLaunch').onclick = () => {
   game.net.send({ t: 'start', theme: game.themeIdx, chars: chars });
   showOverlay('menu', false);
   game.startOnlineMatch(game.themeIdx, chars, game.net.myId, game.net);
+  applyLocalSkins();
 };
 
 $('btnBack4').onclick = () => {
@@ -382,6 +395,7 @@ function wireNet() {
         showOverlay('menu', false);
         const chars = (m.chars && m.chars.length) ? m.chars : [0, 0];
         game.startOnlineMatch(m.theme | 0, chars, game.net.myId, game.net);
+        applyLocalSkins();
       }
       return;
     }
@@ -472,10 +486,12 @@ function buildInvGrid() {
   CHAR_DEFS.forEach((c, i) => {
     const owned = PWA.session() ? PWA.has(c.id) : i === 0;
     const viaAdmin = PWA.session() && adminOn && !PWA.hasReal(c.id);
+    const skinUnlocked = PWA.session() && PWA.hasSkin(c.id);
+    const skinOn = skinUnlocked && PWA.skinOn(c.id);
     const card = document.createElement('div');
-    card.className = 'charCard' + (owned ? '' : ' locked');
+    card.className = 'charCard' + (owned ? '' : ' locked') + (skinOn ? ' skinOn' : '');
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
-    drawCharPreview(cv, i);
+    drawCharPreview(cv, i, skinOn);
     const nm = document.createElement('div'); nm.className = 'charName'; nm.textContent = c.name;
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
     card.appendChild(cv); card.appendChild(nm); card.appendChild(tg);
@@ -484,6 +500,21 @@ function buildInvGrid() {
     else if (viaAdmin) { tag.style.color = '#ffd76e'; tag.textContent = 'ADMIN'; }
     else { tag.textContent = 'GACHA !'; }
     card.appendChild(tag);
+    /* skin exclusif : badge doré + bouton activer/désactiver */
+    if (skinUnlocked) {
+      const info = PWA.skinInfo(c.id);
+      const skb = document.createElement('button');
+      skb.className = 'skinBtn' + (skinOn ? ' on' : '');
+      skb.textContent = skinOn ? 'SKIN : ON' : 'SKIN : OFF';
+      skb.title = info ? info.name + ' — ' + info.fx : '';
+      skb.onclick = (ev) => {
+        ev.stopPropagation();
+        Sfx.ensure(); Sfx.select();
+        PWA.setSkin(c.id, !PWA.skinOn(c.id));
+        buildInvGrid();
+      };
+      card.appendChild(skb);
+    }
     cont.appendChild(card);
   });
 }
@@ -510,13 +541,19 @@ $('btnPull').onclick = () => {
   res.classList.remove('reveal');
   void res.offsetWidth;   // relance l'animation d'apparition
   res.classList.add('reveal');
-  drawCharPreview($('gachaCv'), charIdxOf(r.id));
+  drawCharPreview($('gachaCv'), charIdxOf(r.id), false);
   $('gachaName').textContent = r.name;
   $('gachaName').style.color = r.col;
   $('gachaRarity').textContent = r.rarity + (r.dup ? ' — DOUBLON' : ' — NOUVEAU !');
   $('gachaRarity').style.color = r.col;
-  $('gachaNote').textContent = r.dup ? '+' + r.refund + ' pièces rendues pour ce doublon.' : 'Ajouté à ton inventaire !';
-  if (!r.dup && (r.rarity === 'DIVIN' || r.rarity === 'LÉGENDAIRE')) Sfx.legend();
+  if (r.skinNew) {
+    $('gachaRarity').textContent += ' — SKIN EXCLUSIF DÉBLOQUÉ !';
+    $('gachaNote').textContent = '+' + r.refund + ' pièces, et le skin « ' + r.skinName + ' » est à toi ! (activable dans l\'inventaire)';
+  } else {
+    $('gachaNote').textContent = r.dup ? '+' + r.refund + ' pièces rendues pour ce doublon.' : 'Ajouté à ton inventaire !';
+  }
+  if (r.skinNew) Sfx.legend();
+  else if (!r.dup && (r.rarity === 'DIVIN' || r.rarity === 'LÉGENDAIRE')) Sfx.legend();
   else if (!r.dup) Sfx.gacha();
   else Sfx.coin();
   renderRates();
