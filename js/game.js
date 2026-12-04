@@ -50,57 +50,60 @@ const CURSE_SPEED = 2.6, CURSE_DIST = 116, CURSE_DMG = 5, CURSE_MS = 180, CURSE_
 // rq : attaque rapide = onde à distance · rs : spéciale = laser à distance
 // wDist/wSpeed/wDmg : portée, vitesse et dégâts de l'onde · lHot/lDmg : laser
 // orb : J = orbe rouge explosif (KOJO) · curse : K = orbe violet à 400 % (KOJO)
+// ai : force de l'IA aux commandes de ce personnage (0..1) — réactivité, parade,
+// agressivité ET précision du combo de rythme : plus le perso est fort, plus
+// son IA est redoutable (KOJO/ÉCLIPSE élitistes, TITAN plus naïf).
 // Ordre = puissance croissante : les 6 derniers (VOLT → KOJO) se gagnent
 // à la gacha, de plus en plus forts et de plus en plus rares.
 const CHAR_DEFS = [
   {
     id: 'nova', name: 'NOVA', tag: 'ÉQUILIBRE',
     desc: 'Le combattant universel. Ni lent ni fragile, parfait en toute situation.',
-    speed: 1, acc: 1, jmp: 1, atk: 1, chg: 1, out: 1, inn: 1, kbIn: 1, caster: false
+    speed: 1, acc: 1, jmp: 1, atk: 1, chg: 1, out: 1, inn: 1, kbIn: 1, caster: false, ai: 0.5
   },
   {
     id: 'titan', name: 'TITAN', tag: 'BASTION',
     desc: 'Colosse de pierre. Lent partout, mais encaisse peu et frappe très fort.',
-    speed: 0.72, acc: 0.7, jmp: 0.92, atk: 1.35, chg: 1.3, out: 1.3, inn: 0.7, kbIn: 0.82, caster: false
+    speed: 0.72, acc: 0.7, jmp: 0.92, atk: 1.35, chg: 1.3, out: 1.3, inn: 0.7, kbIn: 0.82, caster: false, ai: 0.4
   },
   {
     id: 'prisme', name: 'PRISME', tag: 'ARCANISTE',
     desc: "Semi-distance : onde rapide et laser plein écran. Canon de verre : il encaisse 50 % de dégâts en plus !",
-    speed: 0.96, acc: 1, jmp: 1, atk: 0.9, chg: 1, out: 0.9, inn: 1.5, kbIn: 1, caster: true, rq: true, rs: true
+    speed: 0.96, acc: 1, jmp: 1, atk: 0.9, chg: 1, out: 0.9, inn: 1.5, kbIn: 1, caster: true, rq: true, rs: true, ai: 0.48
   },
   {
     id: 'volt', name: 'VOLT', tag: 'ÉCLAIR',
     desc: "Vitesse déchirée : file comme l'éclair, attaque plus vite que l'œil et frappe un peu plus fort que NOVA.",
-    speed: 1.32, acc: 1.4, jmp: 1.08, atk: 0.8, chg: 0.85, out: 1.08, inn: 1.08, kbIn: 1.02, caster: false
+    speed: 1.32, acc: 1.4, jmp: 1.08, atk: 0.8, chg: 0.85, out: 1.08, inn: 1.08, kbIn: 1.02, caster: false, ai: 0.58
   },
   {
     id: 'orion', name: 'ORION', tag: 'CHASSEUR',
     desc: "Chasseur stellaire : flèche d'énergie à distance (J) et frappe écrasante au corps à corps (K).",
     speed: 1.05, acc: 1.1, jmp: 1.05, atk: 0.9, chg: 0.95, out: 1.18, inn: 1, kbIn: 1,
-    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.1
+    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.1, ai: 0.55
   },
   {
     id: 'gaia', name: 'GAÏA', tag: 'GARDIENNE',
     desc: "La terre vivante : aussi lente que TITAN mais elle encaisse à peine et pulvérise tout ce qu'elle touche.",
-    speed: 0.8, acc: 0.78, jmp: 0.96, atk: 1.3, chg: 1.2, out: 1.42, inn: 0.62, kbIn: 0.72, caster: false
+    speed: 0.8, acc: 0.78, jmp: 0.96, atk: 1.3, chg: 1.2, out: 1.42, inn: 0.62, kbIn: 0.72, caster: false, ai: 0.52
   },
   {
     id: 'vortex', name: 'VORTEX', tag: 'TEMPÊTE',
     desc: "Maître de la tempête : onde qui traverse l'écran et laser démultiplié — sans la fragilité de PRISME.",
     speed: 1.12, acc: 1.15, jmp: 1.08, atk: 0.85, chg: 0.8, out: 1.22, inn: 0.95, kbIn: 0.95,
-    caster: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.15, lHot: 1.25
+    caster: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.15, lHot: 1.25, ai: 0.62
   },
   {
     id: 'eclipse', name: 'ÉCLIPSE', tag: 'DIVIN',
     desc: "L'apothéose : onde dévorante, laser annihilateur, charge éclair. Le vide entre les mondes — 3 % seulement !",
     speed: 1.18, acc: 1.22, jmp: 1.12, atk: 0.78, chg: 0.7, out: 1.4, inn: 0.85, kbIn: 0.9,
-    caster: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15
+    caster: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15, ai: 0.7
   },
   {
     id: 'kojo', name: 'KOJO', tag: 'DIVIN',
     desc: "Le dieu déchu : orbe rouge explosif (J) qui propulse tout, orbe maudit (K) qui fige l'ennemi à 400 % pendant 3 s — 2 % seulement !",
     speed: 1.1, acc: 1.15, jmp: 1.06, atk: 0.9, chg: 0.85, out: 1.05, inn: 0.95, kbIn: 0.95,
-    caster: true, rq: true, rs: true, orb: true, curse: true
+    caster: true, rq: true, rs: true, orb: true, curse: true, ai: 0.78
   }
 ];
 
@@ -117,7 +120,12 @@ const HITSTOP_MAX = 6;            // micro-gel d'impact maximal (solo uniquement
 const DUEL_BPM = 120;
 const DUEL_BEAT = 60 / DUEL_BPM;
 const DUEL_LEAD_BEATS = 3;        // battements d'intro avant la 1ʳᵉ flèche (la musique pose le tempo)
-const DUEL_DURATION = 10;         // durée du combo en secondes
+const DUEL_MAX_ERR = 3;           // le combo s'arrête dès qu'un duelliste cumule 3 ERREURS
+const DUEL_ACCEL_FROM = 10;       // au-delà de 10 s : la vitesse (musique + flèches) accélère
+const DUEL_ACCEL = 0.07;          // accélération progressive : +7 % de vitesse par seconde
+const DUEL_NOTE_MAX = 260;        // notes pré-générées (couvrent largement le plafond de sécurité)
+const DUEL_HARD_CAP = 50;         // plafond de sécurité (s) si personne ne faute
+const DUEL_ZOOM = 2.05;           // zoom cinématique sur les deux duellistes (moitié gauche)
 const DUEL_APPROACH = 1.1;        // temps de trajet d'une flèche vers sa cible (s)
 const DUEL_WIN = 0.16;            // fenêtre de touche (± s autour du temps pile)
 const DUEL_PERFECT = 0.07;        // fenêtre « PARFAIT »
@@ -132,22 +140,29 @@ const DUEL_LANE_KEYS = [          // flèches + ZQSD/WASD (AZERTY et QWERTY acce
   ['ArrowRight', 'KeyD']
 ];
 
+// vitesse du combo à l'instant t : x1 jusqu'à 10 s, puis accélération PROGRESSIVE.
+// Déterministe : les deux machines en ligne génèrent exactement les mêmes temps.
+function duelSpeedAt(t) {
+  return t <= DUEL_ACCEL_FROM ? 1 : 1 + DUEL_ACCEL * (t - DUEL_ACCEL_FROM);
+}
+
 function genDuelNotes(seed) {
   const rnd = mulberry(seed >>> 0);
-  const n = Math.floor((DUEL_DURATION - DUEL_LEAD_BEATS * DUEL_BEAT) / DUEL_BEAT) + 1;
   const notes = [];
+  let tt = DUEL_LEAD_BEATS * DUEL_BEAT;   // 3 temps d'intro : la musique pose le tempo
   let l1 = -1, l2 = -1;
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < DUEL_NOTE_MAX; k++) {
     let lane;
     do { lane = (rnd() * 4) | 0; } while (lane === l1 && lane === l2);
     l2 = l1; l1 = lane;
-    // trois flux indépendants : « me » (joueur local), « att » (attaquant IA) et « def » (défenseur IA)
+    // trois flux indépendants : « me » (joueur local), « att » (attaquant) et « def » (défenseur)
     notes.push({
-      t: (DUEL_LEAD_BEATS + k) * DUEL_BEAT, lane: lane,
+      t: tt, lane: lane,
       me: { done: false, q: 0, h0: 0 },
       att: { done: false, q: 0, h0: 0 },
       def: { done: false, q: 0, h0: 0 }
     });
+    tt += DUEL_BEAT / duelSpeedAt(tt);   // après 10 s, les flèches tombent de plus en plus vite
   }
   return notes;
 }
@@ -169,9 +184,11 @@ function rectsOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+const DUEL_UI = { cx: 362, cy: 158, off: 36, spawn: 78 };   // combo sur la MOITIÉ DROITE
+
 function duelTargets() {
-  // positions des 4 cibles du combo, partagées par le rendu et les étincelles
-  const cx = VIEW_W / 2, cy = 152, off = 36;
+  // positions des 4 cibles du combo (moitié droite — les duellistes zooment à gauche)
+  const cx = DUEL_UI.cx, cy = DUEL_UI.cy, off = DUEL_UI.off;
   return [
     { x: cx, y: cy - off },   // haut
     { x: cx, y: cy + off },   // bas
@@ -431,9 +448,14 @@ class Fighter {
   }
 }
 
-// ----- IA du mode solo -----
+// ----- IA -----
+// La force d'une IA dépend de SON personnage : le skill (0..1, CHAR_DEFS.ai)
+// agit sur la réactivité, la parade, l'agressivité, la tenue de portée — et sur
+// la précision du combo de rythme (duelSimBot). Plus le personnage est fort,
+// plus son IA est redoutable.
 class Bot {
-  constructor() {
+  constructor(skill) {
+    this.s = (typeof skill === 'number') ? Math.max(0, Math.min(1, skill)) : 0.5;
     this.hold = 0;
     this.hdir = 0;
     this.blockT = 0;
@@ -441,6 +463,7 @@ class Bot {
     this.spCd = 0;
   }
   update(me, foe) {
+    const s = this.s;   // 0 = hésitant, 1 = duelliste éclair
     const out = { left: false, right: false, up: false, down: false, jump: false, atk: false, sp: false, block: false };
     if (this.atkCd > 0) this.atkCd--;
     if (this.spCd > 0) this.spCd--;
@@ -453,15 +476,17 @@ class Bot {
       return out;
     }
     const dx = foe.x - me.x, dy = foe.y - me.y, adx = Math.abs(dx);
-    // bots à distance (PRISME/VORTEX/ÉCLIPSE en caster, ORION en rq) : portée large
-    const reach = (me.char && (me.char.caster || me.char.rq)) ? 56 : 26;
-    // réagir : parade ou esquive
-    if ((foe.state === 'attack' || foe.state === 'charge') && adx < 46 && me.guard > 35 && Math.random() < 0.4) {
-      this.blockT = 24;
+    // bots à distance (PRISME/VORTEX/ÉCLIPSE en caster, ORION en rq) : portée large,
+    // d'autant mieux tenue que le skill est haut
+    const ranged = me.char && (me.char.caster || me.char.rq);
+    const reach = (ranged ? 56 : 26) + Math.round((ranged ? 14 : 8) * s);
+    // réagir : parade (de plus en plus nette avec le skill)
+    if ((foe.state === 'attack' || foe.state === 'charge') && adx < 46 && me.guard > 35 && Math.random() < 0.22 + 0.5 * s) {
+      this.blockT = 12 + Math.round(14 * (1 - s));
       return out;
     }
     // laser en charge (rs / caster) : sauter pour l'éviter si aligné
-    if (foe.state === 'charge' && foe.char && (foe.char.caster || foe.char.rs) && Math.abs(dy) < 12 && Math.random() < 0.5) {
+    if (foe.state === 'charge' && foe.char && (foe.char.caster || foe.char.rs) && Math.abs(dy) < 12 && Math.random() < 0.28 + 0.45 * s) {
       out.jump = true;
       const dir = dx > 0 ? -1 : 1;
       out[dir > 0 ? 'right' : 'left'] = true;
@@ -469,7 +494,7 @@ class Bot {
       this.hdir = dir;
       return out;
     }
-    if (foe.state === 'charge' && adx < 70 && Math.random() < 0.25) {
+    if (foe.state === 'charge' && adx < 70 && Math.random() < 0.12 + 0.3 * s) {
       out.jump = true;
       const dir = dx > 0 ? -1 : 1;
       out[dir > 0 ? 'right' : 'left'] = true;
@@ -481,7 +506,7 @@ class Bot {
     if (me.curseT > 0 && adx < 86) {
       const dir = dx > 0 ? -1 : 1;   // fuir le plus loin possible
       out[dir > 0 ? 'right' : 'left'] = true;
-      if (me.onGround && Math.random() < 0.25) out.jump = true;
+      if (me.onGround && Math.random() < 0.2 + 0.2 * s) out.jump = true;
       this.hold = 6;
       this.hdir = dir;
       return out;
@@ -489,19 +514,19 @@ class Bot {
     if (adx > reach) {
       const dir = dx > 0 ? 1 : -1;
       out[dir > 0 ? 'right' : 'left'] = true;
-      if (dy < -26 && me.onGround && Math.random() < 0.35) out.jump = true;
-      if (!me.onGround && dy < -10 && me.jumps > 0 && Math.random() < 0.3) out.jump = true;
-      this.hold = 7 + Math.floor(Math.random() * 8);
+      if (dy < -26 && me.onGround && Math.random() < 0.3 + 0.2 * s) out.jump = true;
+      if (!me.onGround && dy < -10 && me.jumps > 0 && Math.random() < 0.25 + 0.25 * s) out.jump = true;
+      this.hold = 4 + Math.floor(Math.random() * (9 - 5 * s));   // skill haut = décisions plus fréquentes
       this.hdir = dir;
     } else if (Math.abs(dy) < 24) {
-      if (this.spCd === 0 && (foe.damage > 55 || Math.random() < 0.18)) {
+      if (this.spCd === 0 && (foe.damage > 55 || Math.random() < 0.08 + 0.22 * s)) {
         out.sp = true;
-        this.spCd = 140;
+        this.spCd = Math.round(150 - 45 * s);
         this.hold = 6;
         this.hdir = 0;
-      } else if (this.atkCd === 0 && Math.random() < 0.65) {
+      } else if (this.atkCd === 0 && Math.random() < 0.45 + 0.3 * s) {
         out.atk = true;
-        this.atkCd = 22;
+        this.atkCd = Math.round(24 - 10 * s);
         this.hold = 6;
         this.hdir = dx > 0 ? 1 : -1;
       } else {
@@ -599,7 +624,11 @@ class Game {
     }
     this.spawnFighters(chars);
     this.bots = {};
-    for (let i = 1; i < n; i++) this.bots[i] = new Bot();
+    // IA à la force de SON personnage (CHAR_DEFS.ai) : KOJO/ÉCLIPSE redoutables, TITAN bourrin
+    for (let i = 1; i < n; i++) {
+      const cd = CHAR_DEFS[chars[i] | 0] || CHAR_DEFS[0];
+      this.bots[i] = new Bot(cd.ai !== undefined ? cd.ai : 0.5);
+    }
     initArt(this.theme());
     this.resetMatch();
   }
@@ -1204,9 +1233,13 @@ class Game {
       sparks: [],               // étincelles jaunes des touches (PARFAIT / BIEN)
       rings: [],                // ondes de choc des touches réussies
       combo: 0,                 // enchaînement sans erreur (affiché à partir de 2)
-      waitT: 0
+      waitT: 0,
+      zoom: 1                    // travelling de zoom sur les deux duellistes
     };
     att.lastHitId = att.attackId;   // la spéciale gelée ne re-touchera pas
+    att.facing = def.x >= att.x ? 1 : -1;   // les duellistes se font face pour le cinématique
+    def.facing = att.x >= def.x ? 1 : -1;
+    att._poseT = 0; def._poseT = 0;
     this.shake = 0;
     this.flash = 0;
     this.msg = null;
@@ -1241,14 +1274,15 @@ class Game {
     if (!b) return;
     if (b.att.state === 'ko' || b.def.state === 'ko') { this.bgDuel = null; this.duelWatch = null; return; }
     b.t += 1 / 60;
-    this.duelSimBot(b, 'att', b.t);
+    this.duelSimBot(b, 'att', b.t);   // duel d'arrière-plan : pas d'effets, juste le résultat
     this.duelSimBot(b, 'def', b.t);
-    if (b.t >= DUEL_DURATION + 0.45) {
+    // même règle que le vrai combo : premier à 3 erreurs (ou plafond de sécurité)
+    if (b.err.att >= DUEL_MAX_ERR || b.err.def >= DUEL_MAX_ERR || b.t >= DUEL_HARD_CAP + 0.45) {
       const winnerRole = b.err.def <= b.err.att ? 'def' : 'atk';
       const att = b.att, def = b.def;
       this.bgDuel = null;
       this.duelWatch = null;
-      this.applyDuelKO(winnerRole, att, def);
+      this.applyDuelEnd(winnerRole, att, def);
     }
   }
 
@@ -1338,22 +1372,66 @@ class Game {
       } else {
         this.duelSparks(lane, 1);                 // petites étincelles, aucun tremblement
       }
+      this.duelStrike(this.mf(), (d.att === this.mf()) ? d.def : d.att);   // ONDE DE CHOC JAUNE vers l'ennemi
     } else {
       d.combo = 0;
       d.err.me++;
       Sfx.duelMiss();
       this.duelJudge('ERREUR', '#ff6e6e');
+      this.duelFail(this.mf(), (d.att === this.mf()) ? d.def : d.att);     // recul + 20 % + onde ROUGE
     }
   }
 
-  // IA : simule le flux d'un rôle bot (« att » = attaquant, « def » = défenseur)
-  duelSimBot(d, key, t) {
+  // touche réussie au combo : le duelliste frappe — ONDE DE CHOC JAUNE (telle un
+  // coup) qui file vers son ennemi : pose d'attaque du frappeur, grimace du frappé.
+  duelStrike(from, to) {
+    if (!from || !to || from === to) return;
+    const dir = (to.x >= from.x) ? 1 : -1;
+    this.addFx({
+      kind: 'duelwave',
+      x0: Math.round(from.x + dir * 6), y0: Math.round(from.y - 9),
+      x1: Math.round(to.x - dir * 5), y1: Math.round(to.y - 9),
+      life: 15, t: 0
+    });
+    from.state = 'attack'; from.stateT = 0; from._poseT = 13;
+    to.state = 'hurt'; to.stateT = 0; to._poseT = 15;
+    to.hurtFlash = Math.max(to.hurtFlash || 0, 4);
+    to.x = Math.max(STAGE.main.x - 30, Math.min(STAGE.main.x + STAGE.main.w + 30, to.x - dir * 1.2));
+  }
+
+  // erreur au combo : le duelliste RECULE et encaisse 20 % — onde de choc rouge
+  duelFail(f, foe) {
+    if (!f) return;
+    f.damage = Math.min(999, f.damage + 20);
+    const away = foe ? (f.x >= foe.x ? 1 : -1) : (f.facing > 0 ? -1 : 1);
+    f.x = Math.max(STAGE.main.x - 30, Math.min(STAGE.main.x + STAGE.main.w + 30, f.x + away * 4));
+    f.state = 'hurt'; f.stateT = 0; f._poseT = 22;
+    f.hurtFlash = Math.max(f.hurtFlash || 0, 6);
+    this.addFx({ kind: 'ring', x: Math.round(f.x), y: Math.round(f.y - 9), life: 20, t: 0, a: Math.random() * 6.28, red: true });
+    this.addFx({ kind: 'burst', x: Math.round(f.x), y: Math.round(f.y - 9), c: '#ff5b4a', rad: 16, life: 14, t: 0 });
+    this.addFx({ kind: 'dmg', x: Math.round(f.x), y: Math.round(f.y - 26), txt: '+20 %', life: 30, t: 0 });
+  }
+
+  // IA du combo : la précision dépend de SON personnage (CHAR_DEFS.ai).
+  // « live » = combo visible à l'écran → ondes et reculs joués en direct.
+  duelSimBot(d, key, t, live) {
+    const f = d[key];
+    const foe = d[key === 'att' ? 'def' : 'att'];
+    const skill = (f && f.char && f.char.ai !== undefined) ? f.char.ai : 0.5;
+    const hitCh = 0.46 + 0.42 * skill;      // TITAN ≈ 63 % de touches, KOJO ≈ 79 %
+    const perfectCh = 0.25 + 0.4 * skill;
     for (const n of d.notes) {
       if (!n[key].done && t >= n.t) {
         n[key].done = true;
         n[key].h0 = t;
-        if (Math.random() < 0.72) n[key].q = Math.random() < 0.45 ? 2 : 1;
-        else { n[key].q = -1; d.err[key]++; }
+        if (Math.random() < hitCh) {
+          n[key].q = Math.random() < perfectCh ? 2 : 1;
+          if (live) this.duelStrike(f, foe);
+        } else {
+          n[key].q = -1;
+          d.err[key]++;
+          if (live) this.duelFail(f, foe);
+        }
       }
     }
   }
@@ -1362,6 +1440,11 @@ class Game {
     const d = this.duel;
     if (this.mode === 'online' && (!this.net || !this.net.connected())) { this.abortDuel(); return; }
     const t = this.duelTime();
+    // vitesse du combo : x1 jusqu'à 10 s, puis accélération progressive — la
+    // MUSIQUE accélère avec les flèches (playbackRate), toujours en phase
+    const spd = duelSpeedAt(t);
+    if (typeof Music !== 'undefined' && Music.setDuelRate) Music.setDuelRate(spd);
+    if (this._musicSrc) { try { this._musicSrc.playbackRate.value = spd; } catch (e) {} }
     // étincelles et anneaux intégrés par pas de simulation (60 Hz fixe) : leur
     // vitesse ne dépend plus du taux de rafraîchissement de l'écran
     const dt = 1 / 60;
@@ -1380,6 +1463,17 @@ class Game {
       r0.life -= dt;
       if (r0.life <= 0) rings.splice(i, 1);
     }
+    // duellistes : poses animées pendant le gel du monde (les ondes de choc
+    // posent les attaques et les grimaces) + pas précédent à jour (interpolation)
+    const att = d.att, def = d.def;
+    if (att.state !== 'ko') {
+      att.px = att.x; att.py = att.y; att.stateT++;
+      if (att._poseT > 0 && --att._poseT === 0) { att.state = 'idle'; att.stateT = 0; }
+    }
+    if (def.state !== 'ko') {
+      def.px = def.x; def.py = def.y; def.stateT++;
+      if (def._poseT > 0 && --def._poseT === 0) { def.state = 'idle'; def.stateT = 0; }
+    }
     // touches du joueur local (flèches + ZQSD/WASD)
     for (let lane = 0; lane < 4; lane++) {
       const keys = DUEL_LANE_KEYS[lane];
@@ -1395,8 +1489,8 @@ class Game {
       if (!this.duelMusic && bi !== d.tick && t >= 0) { d.tick = bi; Sfx.duelTick(); }
       // IA : un flux indépendant par rôle bot (le duel peut opposer deux IA)
       if (this.mode === 'solo') {
-        if (d.att !== this.mf()) this.duelSimBot(d, 'att', t);
-        if (d.def !== this.mf()) this.duelSimBot(d, 'def', t);
+        if (d.att !== this.mf()) this.duelSimBot(d, 'att', t, true);
+        if (d.def !== this.mf()) this.duelSimBot(d, 'def', t, true);
       }
       for (const n of d.notes) {
         if (!n.me.done && t > n.t + DUEL_WIN) {
@@ -1406,10 +1500,20 @@ class Game {
             d.err.me++;
             Sfx.duelMiss();
             this.duelJudge('RATÉ', '#ff6e6e');
+            this.duelFail(this.mf(), (d.att === this.mf()) ? d.def : d.att);
           }
         }
       }
-      if (t >= DUEL_DURATION + 0.45) this.finishDuelPlay();
+      // FIN : plus de limite de 10 s — le combo dure jusqu'à ce que l'un des
+      // deux duellistes cumule 3 ERREURS (ou plafond de sécurité)
+      let done = false;
+      if (d.err.me >= DUEL_MAX_ERR) done = true;
+      if (this.mode === 'solo') {
+        if (d.att !== this.mf() && d.err.att >= DUEL_MAX_ERR) done = true;
+        if (d.def !== this.mf() && d.err.def >= DUEL_MAX_ERR) done = true;
+      }
+      if (t >= DUEL_HARD_CAP + 0.45) done = true;
+      if (done) this.finishDuelPlay();
     } else if (d.phase === 'wait') {
       this.resolveDuel();   // résout dès que les erreurs attendues sont là (ou après timeout)
     } else if (d.phase === 'result') {
@@ -1417,13 +1521,14 @@ class Game {
       if (d.resultT <= 0) {
         const winnerRole = d.winner, att = d.att, def = d.def;
         this.abortDuel();
-        this.applyDuelKO(winnerRole, att, def);
+        this.applyDuelEnd(winnerRole, att, def);
       }
     }
   }
 
   finishDuelPlay() {
     const d = this.duel;
+    if (!d || d.phase !== 'play') return;
     if (this.mode === 'online') {
       // seuls l'attaquant et le défenseur transmettent leurs erreurs
       if (d.att === this.mf() || d.def === this.mf()) this.net.send({ t: 'duelres', e: d.err.me, i: this.me });
@@ -1455,7 +1560,7 @@ class Game {
     const defWins = eDef <= eAtk;   // égalité : avantage au défenseur (le contre)
     d.winner = defWins ? 'def' : 'atk';
     d.banner = defWins ? 'DÉFENSE RÉUSSIE !' : 'ATTAQUANT GAGNE !';
-    d.sub = defWins ? 'CONTRE MORTEL !' : 'ONE SHOT !';
+    d.sub = defWins ? 'CONTRE : +100 % !' : 'SPÉCIALE : +100 % !';
     const involved = this.mode === 'solo' || d.att === me || d.def === me;
     const localWon = defWins ? d.def === me : d.att === me;
     if (involved) { if (localWon) Sfx.duelWin(); else Sfx.duelLose(); }
@@ -1463,17 +1568,32 @@ class Game {
     d.resultT = 100;
   }
 
-  applyDuelKO(winnerRole, att, def) {
+  // fin du combo : PLUS DE ONE SHOT — le perdant encaisse 100 % (projection
+  // violente, mais pas d'élimination directe : s'il sort de l'arène ensuite,
+  // le KO est crédité au vainqueur du combo).
+  applyDuelEnd(winnerRole, att, def) {
     const loser = winnerRole === 'atk' ? def : att;
     const winner = winnerRole === 'atk' ? att : def;
     winner.lastHitId = winner.attackId;
-    loser.lastHitBy = winner.pid;   // le vainqueur du duel crédité du KO
-    if (winner === this.mf() || this.mode === 'solo') { winner.state = 'idle'; winner.stateT = 0; }
+    loser.lastHitBy = winner.pid;   // le vainqueur du combo crédité si le perdant sort
+    const away = (loser.x >= winner.x) ? 1 : -1;
+    if (winner === this.mf() || this.mode === 'solo') { winner.state = 'idle'; winner.stateT = 0; winner._poseT = 0; }
     if (loser === this.mf() || this.mode === 'solo') {
-      this.doKO(loser);
-      this.addMsg(winnerRole === 'atk' ? 'LA SPÉCIALE PASSE : ONE SHOT !' : 'CONTRE ! L\'ATTAQUANT TOMBE !', 90);
+      loser.damage = Math.min(999, loser.damage + 100);
+      loser.state = 'hurt'; loser.stateT = 0; loser._poseT = 0;
+      loser.hitstun = 26;
+      const kb = Math.min(13, 6.5 + loser.damage * 0.05);
+      loser.vx = away * kb;
+      loser.vy = -kb * 0.62;
+      loser.onGround = false;
+      loser.hurtFlash = 8;
+      this.addFx({ kind: 'burst', x: Math.round(loser.x), y: Math.round(loser.y - 9), c: '#ffd76e', rad: 30, life: 16, t: 0 });
+      this.addFx({ kind: 'dmg', x: Math.round(loser.x), y: Math.round(loser.y - 28), txt: '+100 %', life: 40, t: 0 });
+      Sfx.hit(true);
+      this.shake = Math.max(this.shake, 8);
+      this.addMsg(winnerRole === 'atk' ? 'LA SPÉCIALE PASSE : +100 % !' : 'CONTRE : +100 % POUR L\'ATTAQUANT !', 90);
     }
-    // en ligne, si le perdant est distant : sa machine applique son propre KO et diffuse (t / ko)
+    // en ligne, si le perdant est distant : sa machine applique ses propres 100 %
   }
 
   updateRemoteState(slot) {
@@ -1584,7 +1704,7 @@ class Game {
       case 'hit': {
         if (this.duel) break;
         const h = m.h || {};
-        const att = this.fighters[h.a | 0] || this.fighters[(this.me + 1) % this.fighters.length];
+        const att = this.fighters[(h.a) | 0] || this.fighters[(this.me + 1) % this.fighters.length];
         const me = this.mf();
         this.applyHit(me, h, att);
         this.addFx({ kind: 'spark', x: h.hx || me.x, y: h.hy || (me.y - 9), a: Math.random() * 6.28, c: h.big ? '#ffd76e' : '#ffffff', life: 14, t: 0, big: !!h.big });
@@ -1628,14 +1748,15 @@ class Game {
         // annonce privée (attaquant + défenseur uniquement) : gel du monde et combo
         if (this.duel) break;
         if (typeof m.seed === 'number') {
-          const ai = this.fighters[m.ai | 0], di = this.fighters[m.di | 0];
+          const ai = this.fighters[(m.ai) | 0], di = this.fighters[(m.di) | 0];
           if (ai && di) this.startDuel(ai, di, m.seed >>> 0);
         }
         break;
       case 'duelres':
         if (this.duel) {
-          this.duel.recv[m.i | 0] = m.e | 0;
+          this.duel.recv[(m.i) | 0] = m.e | 0;
           if (this.duel.phase === 'wait') this.resolveDuel();
+          else if (this.duel.phase === 'play') this.finishDuelPlay();   // l'adversaire a ses 3 erreurs : ça s'arrête
         }
         break;
       case 'rematch':
@@ -1672,16 +1793,22 @@ class Game {
       // amplitude gérée par update() (décroissance par pas de simulation)
       ctx.translate(Math.round((Math.random() * 2 - 1) * this.shake), Math.round((Math.random() * 2 - 1) * this.shake));
     }
-    drawBackground(ctx, th, t);
-    drawStage(ctx, th, t);
-    // les combattants distants d'abord, le combattant local au-dessus
-    const order = [];
-    for (let i = 0; i < this.fighters.length; i++) if (i !== this.me) order.push(this.fighters[i]);
-    order.push(this.fighters[this.me]);
-    for (const f of order) drawFighter(ctx, f, t);
-    for (const s of this.shots) drawEffect(ctx, s);
-    for (const b of this.beams) drawEffect(ctx, b);
-    for (const e of this.fx) drawEffect(ctx, e);
+    if (this.duel) {
+      // COMBO : AUCUN fond noir — le monde reste visible et la caméra ZOOME
+      // sur les deux duellistes (moitié gauche), l'UI flèches est à droite
+      this.drawDuelZoom(ctx, th, t);
+    } else {
+      drawBackground(ctx, th, t);
+      drawStage(ctx, th, t);
+      // les combattants distants d'abord, le combattant local au-dessus
+      const order = [];
+      for (let i = 0; i < this.fighters.length; i++) if (i !== this.me) order.push(this.fighters[i]);
+      order.push(this.fighters[this.me]);
+      for (const f of order) drawFighter(ctx, f, t);
+      for (const s of this.shots) drawEffect(ctx, s);
+      for (const b of this.beams) drawEffect(ctx, b);
+      for (const e of this.fx) drawEffect(ctx, e);
+    }
     if (this.flash > 0) {
       ctx.globalAlpha = Math.min(1, this.flash / 8);
       px(ctx, 0, 0, VIEW_W, VIEW_H, '#ffffff');
@@ -1715,7 +1842,7 @@ class Game {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
-    if (this.duel) this.drawDuel(ctx);   // le combo se dessine par-dessus tout, sans tremblement
+    if (this.duel) this.drawDuelUI(ctx);   // l'UI du combo (moitié droite), sans tremblement
   }
 
   renderMenuScene(alpha) {
@@ -1805,47 +1932,114 @@ class Game {
     }
   }
 
-  drawDuel(ctx) {
+  /* ===== COMBO : prises de vue ===== */
+
+  /* drawDuelZoom — le monde de jeu REDÉSSINÉ NORMALEMENT (aucun fond noir),
+     la caméra zoome sur les deux duellistes, moitié gauche de l'écran.
+     Le zoom s'installe en douceur au déclenchement du combo (travelling). */
+  drawDuelZoom(ctx, th, t) {
+    const d = this.duel;
+    if (d.zoom === undefined) d.zoom = 1;
+    d.zoom += (DUEL_ZOOM - d.zoom) * 0.09;   // travelling d'entrée
+    const att = d.att, def = d.def;
+    const fx = (att.x + def.x) / 2;
+    const fy = ((att.y + def.y) / 2) - 9;
+    ctx.save();
+    ctx.translate(Math.round(VIEW_W * 0.26), Math.round(VIEW_H * 0.56));
+    ctx.scale(d.zoom, d.zoom);
+    ctx.translate(-fx, -fy);
+    drawBackground(ctx, th, t);
+    drawStage(ctx, th, t);
+    // duellistes en vedette (le combattant local toujours au-dessus)
+    const order = [];
+    for (const f of this.fighters) if (f !== att && f !== def && f !== this.mf()) order.push(f);
+    if (att !== this.mf()) order.push(att);
+    if (def !== this.mf()) order.push(def);
+    order.push(this.mf());
+    for (const f of order) drawFighter(ctx, f, t);
+    for (const s of this.shots) drawEffect(ctx, s);
+    for (const b of this.beams) drawEffect(ctx, b);
+    for (const e of this.fx) drawEffect(ctx, e);
+    ctx.restore();
+  }
+
+  /* drawDuelUI — la moitié DROITE de l'écran : cibles, flèches, pips
+     d'erreurs (3 par duelliste), compteur, jugements, vitesse. Aucun fond
+     noir : juste un léger dégradé de lisibilité côté flèches, le monde et
+     les duellistes restent parfaitement visibles à gauche. */
+  drawDuelUI(ctx) {
     const d = this.duel;
     const t = this.duelTime();
-    ctx.save();
-    ctx.globalAlpha = 0.86;
-    px(ctx, 0, 0, VIEW_W, VIEW_H, '#0c0a1c');
-    ctx.globalAlpha = 1;
-
-    // cadre du combo : rails latéraux et coins dorés (sans translate : le premier
-    // translate après le voile doit rester le camera shake ou la cible haute)
-    px(ctx, 0, 0, 3, VIEW_H, '#1a1c2c');
-    px(ctx, VIEW_W - 3, 0, 3, VIEW_H, '#1a1c2c');
-    px(ctx, 3, 0, 1, VIEW_H, 'rgba(207,216,255,0.10)');
-    px(ctx, VIEW_W - 4, 0, 1, VIEW_H, 'rgba(207,216,255,0.10)');
-    px(ctx, 4, 4, 10, 1, '#ffd76e'); px(ctx, 4, 4, 1, 10, '#ffd76e');
-    px(ctx, VIEW_W - 14, 4, 10, 1, '#ffd76e'); px(ctx, VIEW_W - 5, 4, 1, 10, '#ffd76e');
-    px(ctx, 4, VIEW_H - 5, 10, 1, '#ffd76e'); px(ctx, 4, VIEW_H - 14, 1, 10, '#ffd76e');
-    px(ctx, VIEW_W - 14, VIEW_H - 5, 10, 1, '#ffd76e'); px(ctx, VIEW_W - 5, VIEW_H - 14, 1, 10, '#ffd76e');
-
-    // camera shake du duel : tout l'écran du combo vibre sur un PARFAIT.
-    // this.shake est décroissé par update() : on ne le ré-atténue pas ici.
-    if (this.shake > 0.5) {
-      ctx.translate(Math.round((Math.random() * 2 - 1) * this.shake), Math.round((Math.random() * 2 - 1) * this.shake));
-    }
-
-    drawCenter(ctx, 'COMBO DE RYTHME', 22, 10, '#ffd76e');
     const amLocal = d.att === this.mf();
     const involved = amLocal || d.def === this.mf();
-    drawCenter(ctx, involved ? (amLocal ? "TU ES L'ATTAQUANT" : 'TU ES LE DÉFENSEUR') : 'DUEL EN COURS...', 40, 7, amLocal ? '#ff8a8a' : '#8fd0ff');
+    const me = this.mf();
+    const other = amLocal ? d.def : d.att;
+    const otherLabel = this.mode === 'solo' ? 'IA' : ('P' + ((other ? other.pid : 0) + 1));
+    const otherKey = amLocal ? 'def' : 'att';
+    const otherVal = this.mode === 'solo'
+      ? d.err[otherKey]
+      : (d.recv[d[otherKey + 'Slot']] !== undefined ? d.recv[d[otherKey + 'Slot']] : null);
 
-    // barre de temps du combo
-    const bw = 220, bx = (VIEW_W - bw) / 2, by = 52;
-    px(ctx, bx - 1, by - 1, bw + 2, 7, '#1a1c2c');
-    const frac = Math.max(0, Math.min(1, (DUEL_DURATION - t) / DUEL_DURATION));
-    px(ctx, bx, by, Math.round(bw * frac), 5, t < DUEL_DURATION ? '#7cff6e' : '#ff6e6e');
+    ctx.save();
 
-    const cx = VIEW_W / 2, cy = 152;
-    const spawn = 118;
+    // dégradé de lisibilité sur la moitié droite (le monde reste visible dessous)
+    const grad = ctx.createLinearGradient(VIEW_W / 2 - 14, 0, VIEW_W - 4, 0);
+    grad.addColorStop(0, 'rgba(12,10,28,0)');
+    grad.addColorStop(1, 'rgba(12,10,28,0.42)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(VIEW_W / 2 - 14, 0, VIEW_W / 2 + 14, VIEW_H);
+
+    // séparation dorée + coins de la zone de combo
+    px(ctx, VIEW_W / 2, 2, 1, VIEW_H - 4, 'rgba(255,215,110,0.5)');
+    px(ctx, VIEW_W / 2 + 5, 5, 11, 1, '#ffd76e'); px(ctx, VIEW_W / 2 + 5, 5, 1, 11, '#ffd76e');
+    px(ctx, VIEW_W - 16, 5, 11, 1, '#ffd76e'); px(ctx, VIEW_W - 6, 5, 1, 11, '#ffd76e');
+    px(ctx, VIEW_W / 2 + 5, VIEW_H - 6, 11, 1, '#ffd76e'); px(ctx, VIEW_W / 2 + 5, VIEW_H - 16, 1, 11, '#ffd76e');
+    px(ctx, VIEW_W - 16, VIEW_H - 6, 11, 1, '#ffd76e'); px(ctx, VIEW_W - 6, VIEW_H - 16, 1, 11, '#ffd76e');
+
+    const cx = DUEL_UI.cx, cy = DUEL_UI.cy, spawn = DUEL_UI.spawn;
     const targets = duelTargets();
 
-    // repères des 4 cibles (compteur du milieu, version pâle)
+    // titre + rôle
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.fillStyle = '#1a1c2c'; ctx.fillText('COMBO DE RYTHME', cx + 1, 17);
+    ctx.fillStyle = '#ffd76e'; ctx.fillText('COMBO DE RYTHME', cx, 16);
+    ctx.font = '6px "Press Start 2P", monospace';
+    const roleTxt = involved ? (amLocal ? "TU ES L'ATTAQUANT" : 'TU ES LE DÉFENSEUR') : 'DUEL EN COURS...';
+    ctx.fillStyle = '#1a1c2c'; ctx.fillText(roleTxt, cx + 1, 29);
+    ctx.fillStyle = amLocal ? '#ff8a8a' : '#8fd0ff'; ctx.fillText(roleTxt, cx, 28);
+
+    // pips d'erreurs : 3 par duelliste, chaque erreur en remplit une en rouge
+    const pip = (x, y, on) => {
+      ctx.globalAlpha = on ? 1 : 0.38;
+      px(ctx, x - 3, y, 7, 1, on ? '#ff5b4a' : '#39406b');
+      px(ctx, x - 2, y - 1, 5, 1, on ? '#ff8a7a' : '#39406b');
+      px(ctx, x - 1, y - 2, 3, 1, on ? '#ffc0b0' : '#39406b');
+      px(ctx, x - 2, y + 1, 5, 1, on ? '#c93a2e' : '#262c4e');
+      px(ctx, x - 3, y + 2, 7, 1, on ? '#8a241c' : '#262c4e');
+      ctx.globalAlpha = 1;
+    };
+    const py = 44;
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#cfd8ff'; ctx.fillText('TOI', VIEW_W / 2 + 26, py + 2);
+    const myErr = involved ? d.err.me : 0;
+    for (let i = 0; i < DUEL_MAX_ERR; i++) pip(VIEW_W / 2 + 46 + i * 16, py, i < myErr);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#cfd8ff'; ctx.fillText(otherLabel, VIEW_W - 26, py + 2);
+    for (let i = 0; i < DUEL_MAX_ERR; i++) pip(VIEW_W - 46 - i * 16, py, i < (otherVal === null ? 0 : otherVal));
+
+    // compteur d'enchaînement sans erreur
+    const combo = d.combo || 0;
+    if (combo >= 2) {
+      ctx.font = '9px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1a1c2c'; ctx.fillText('COMBO x' + combo, cx + 1, 71);
+      ctx.fillStyle = combo >= 8 ? '#ffbe3d' : '#ffd76e'; ctx.fillText('COMBO x' + combo, cx, 70);
+    }
+
+    // repères des 4 cibles (version pâle)
     for (let l = 0; l < 4; l++) duelGlyph(ctx, targets[l].x, targets[l].y, l, 13, 'rgba(207,216,255,0.25)');
 
     // anneaux qui pulsent sur chaque temps de la musique autour des cibles
@@ -1925,17 +2119,6 @@ class Game {
       ctx.globalAlpha = 1;
     }
 
-    // compteur d'enchaînement sans erreur
-    const combo = d.combo || 0;
-    if (combo >= 2) {
-      ctx.font = '10px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#1a1c2c';
-      ctx.fillText('COMBO x' + combo, cx + 1, 69);
-      ctx.fillStyle = combo >= 8 ? '#ffbe3d' : '#ffd76e';
-      ctx.fillText('COMBO x' + combo, cx, 68);
-    }
-
     // jugements flottants
     ctx.font = '7px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
@@ -1946,44 +2129,25 @@ class Game {
       const bounce = -4 * Math.exp(-age * 9);   // petit rebond à l'apparition
       ctx.globalAlpha = 1 - age / 0.7;
       ctx.fillStyle = '#1a1c2c';
-      ctx.fillText(j.txt, cx + 1, cy + 28 + i * 11 + 1 + bounce);
+      ctx.fillText(j.txt, cx + 1, cy + 30 + i * 10 + 1 + bounce);
       ctx.fillStyle = j.col;
-      ctx.fillText(j.txt, cx, cy + 28 + i * 11 + bounce);
+      ctx.fillText(j.txt, cx, cy + 30 + i * 10 + bounce);
       ctx.globalAlpha = 1;
     }
 
-    // erreurs du duel : si je participe, « TOI » vs l'autre du duo ; sinon je
-    // spectate et j'affiche les deux protagonistes (le duel peut opposer 2 IA)
-    ctx.font = '8px "Press Start 2P", monospace';
-    ctx.textAlign = 'left';
-    if (involved) {
-      const other = amLocal ? d.def : d.att;
-      const otherLabel = this.mode === 'solo' ? 'IA' : ('P' + (other.pid + 1));
-      const otherKey = (other === d.att) ? 'att' : 'def';
-      const otherVal = this.mode === 'solo' ? d.err[otherKey] : (other === this.mf() ? d.err.me : d.recv[other.pid]);
-      ctx.fillStyle = '#1a1c2c';
-      ctx.fillText('TOI : ' + d.err.me + ' ERREURS', 15, 258);
-      ctx.fillStyle = '#cfd8ff';
-      ctx.fillText('TOI : ' + d.err.me + ' ERREURS', 14, 257);
-      ctx.textAlign = 'right';
-      const oppTxt = (otherVal === undefined) ? (otherLabel + ' : ?') : (otherLabel + ' : ' + otherVal + ' ERREURS');
-      ctx.fillStyle = '#1a1c2c';
-      ctx.fillText(oppTxt, VIEW_W - 13, 258);
-      ctx.fillStyle = '#cfd8ff';
-      ctx.fillText(oppTxt, VIEW_W - 14, 257);
-    } else {
-      ctx.fillStyle = '#1a1c2c';
-      ctx.fillText('ATTAQUANT : ' + d.err.att + ' ERREURS', 15, 258);
-      ctx.fillStyle = '#ff8a8a';
-      ctx.fillText('ATTAQUANT : ' + d.err.att + ' ERREURS', 14, 257);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#1a1c2c';
-      ctx.fillText('DÉFENSEUR : ' + d.err.def + ' ERREURS', VIEW_W - 13, 258);
-      ctx.fillStyle = '#8fd0ff';
-      ctx.fillText('DÉFENSEUR : ' + d.err.def + ' ERREURS', VIEW_W - 14, 257);
+    // VITESSE : après 10 s elle grimpe en continu (musique + flèches)
+    const spd = duelSpeedAt(t);
+    if (spd > 1.02) {
+      const pulse = 0.72 + 0.28 * Math.abs(Math.sin(t * 6));
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#1a1c2c'; ctx.fillText('VITESSE ×' + spd.toFixed(1), cx + 1, 218);
+      ctx.fillStyle = '#ff8a5c'; ctx.fillText('VITESSE ×' + spd.toFixed(1), cx, 217);
+      ctx.globalAlpha = 1;
     }
 
-    // bannière de résultat
+    // bannière de résultat (plein écran : c'est le climax)
     if (d.phase === 'result') {
       const atkWin = d.winner === 'atk';
       const slide = Math.max(0, (d.resultT - 88) / 12);   // bannière qui glisse depuis la droite
