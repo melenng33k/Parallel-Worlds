@@ -61,7 +61,7 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
     touche réussie avec un **gros camera shake** de tout l'écran du combo ; un **BIEN**
     produit une petite gerbe d'étincelles, sans tremblement.
   - Le joueur avec le **moins d'erreurs** gagne le combo.
-  - **Attaquant gagnant** : sa spéciale passe et **one shot** le défenseur.
+  - **Attaquant gagnant** : sa spéciale passe et **un shot** le défenseur.
   - **Défenseur gagnant** : l'attaquant meurt en se prenant un **contre**.
   - Égalité d'erreurs : avantage au défenseur.
   - **Duel privé** : seuls les deux joueurs du combo voient l'écran du duel (annonces
