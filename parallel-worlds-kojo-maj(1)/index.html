@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Parallel Worlds — platform-fighter 2D pixel art jouable en ligne, salon jusqu'à 4 combattants.">
+<title>Parallel Worlds — Platform Fighter Pixel Art</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a1c2c'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%233ec5ff'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23ffd76e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="480" height="270"></canvas>
+
+  <div id="menu" class="overlay">
+    <div class="title">PARALLEL<span>WORLDS</span></div>
+    <div class="subtitle">Platform-fighter 2D en pixel art — 9 personnages à collectionner, 2 à 4 combattants, sors de l'arène pour KO</div>
+
+    <div class="panel" id="mainPanel">
+      <div id="accountBar" class="accountBar">
+        <span id="accName">···</span>
+        <span id="accCoins">0 PIÈCES</span>
+        <button id="btnLogout" class="btn tiny">DÉCONNEXION</button>
+      </div>
+      <button id="btnSolo" class="btn">SOLO — CHOISIR SES ADVERSAIRES</button>
+      <button id="btnOnline" class="btn">COMBAT EN LIGNE (2-4 JOUEURS)</button>
+      <button id="btnGacha" class="btn">GACHA — INVOQUER (10 PIÈCES)</button>
+      <button id="btnInv" class="btn">INVENTAIRE</button>
+      <button id="btnControls" class="btn small">COMMANDES</button>
+      <div class="themeRow">
+        <button id="themePrev" class="btn tiny">&#9664;</button>
+        <div id="themeLabel">MONDE LUMINEUX</div>
+        <button id="themeNext" class="btn tiny">&#9665;</button>
+      </div>
+      <div class="hint">9 personnages à collectionner ! Tu commences avec NOVA : chaque KO rapporte 1 pièce, et 10 pièces = 1 invocation à la GACHA (TITAN 27 %, PRISME 23 %, VOLT 17 %, ORION 13 %, GAÏA 9 %, VORTEX 6 %, ÉCLIPSE 3 %, KOJO 2 % — les deux divins, KOJO le plus rare !). Doublon = 2 pièces rendues. La spéciale (K) charge ~0,6 s : non bloquée, elle élimine instantanément ! Bloquée, un combo de rythme de 10 s départage les joueurs. La parade (L) protège toutes les directions.</div>
+    </div>
+
+    <div class="panel hidden" id="onlinePanel">
+      <div class="panelTitle">COMBAT EN LIGNE</div>
+      <button id="btnHost" class="btn">CRÉER UN SALON (JUSQU'À 4)</button>
+      <div class="or">— ou —</div>
+      <input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
+      <button id="btnJoin" class="btn">REJOINDRE</button>
+      <div id="joinStatus" class="status"></div>
+      <button id="btnBack1" class="btn small">RETOUR</button>
+    </div>
+
+    <div class="panel hidden" id="soloPanel">
+      <div class="panelTitle">SOLO — PRÉPARATION DU COMBAT</div>
+      <div class="themeRow">
+        <button id="aiPrev" class="btn tiny">&#9664;</button>
+        <div id="aiLabel">ADVERSAIRES IA : 1</div>
+        <button id="aiNext" class="btn tiny">&#9665;</button>
+      </div>
+      <div class="label">TON PERSONNAGE</div>
+      <div id="soloChars" class="charGrid"></div>
+      <div class="themeRow">
+        <button id="themePrev2" class="btn tiny">&#9664;</button>
+        <div id="themeLabel2">MONDE LUMINEUX</div>
+        <button id="themeNext2" class="btn tiny">&#9665;</button>
+      </div>
+      <div class="hint">Les IA reçoivent des personnages parmi TON inventaire : elles grandissent avec ta collection ! Chaque joueur a sa couleur : bleu, rouge, vert ou or.</div>
+      <button id="btnStartSolo" class="btn">LANCER LE COMBAT</button>
+      <button id="btnBack3" class="btn small">RETOUR</button>
+    </div>
+
+    <div class="panel hidden" id="lobbyNetPanel">
+      <div class="panelTitle">SALON — COMBAT EN LIGNE</div>
+      <div class="label">CODE DE LA PARTIE — partage-le à tes amis !</div>
+      <div class="codeRow">
+        <div id="roomCode2" class="code">·····</div>
+        <button id="btnCopy2" class="btn tiny">COPIER</button>
+      </div>
+      <div id="netSlots" class="slots"></div>
+      <div class="label">TON PERSONNAGE</div>
+      <div id="netChars" class="charGrid"></div>
+      <button id="btnLaunch" class="btn hidden">LANCER LE COMBAT (2 JOUEURS MIN.)</button>
+      <div id="lobbyStatus" class="status"></div>
+      <button id="btnBack4" class="btn small">QUITTER LE SALON</button>
+    </div>
+
+    <div class="panel hidden" id="gachaPanel">
+      <div class="panelTitle">GACHA — INVOCATION STELLAIRE</div>
+      <div id="gachaCoins" class="coinLine">PIÈCES : 0</div>
+      <div id="gachaResult" class="gachaResult hidden">
+        <canvas id="gachaCv" width="64" height="64"></canvas>
+        <div id="gachaName" class="gachaName">NOVA</div>
+        <div id="gachaRarity" class="gachaRarity">COMMUN</div>
+        <div id="gachaNote" class="status"></div>
+      </div>
+      <button id="btnPull" class="btn">INVOQUER — 10 PIÈCES</button>
+      <div class="label">1 KO = 1 pièce · doublon = 8 pièces rendues</div>
+      <div class="label">TAUX D'INVOCATION :</div>
+      <div id="gachaRates" class="rateGrid"></div>
+      <button id="btnBack5" class="btn small">RETOUR</button>
+    </div>
+
+    <div class="panel hidden" id="invPanel">
+      <div class="panelTitle">INVENTAIRE</div>
+      <div id="invCoins" class="coinLine">PIÈCES : 0</div>
+      <div id="invStats" class="label">KO : 0 · Invocations : 0 · Victoires : 0</div>
+      <div id="invGrid" class="charGrid"></div>
+      <div class="hint">Les personnages verrouillés t'attendent dans la GACHA ! Ta collection sauvegardée avec ton compte sur cet appareil.</div>
+      <button id="btnBack6" class="btn small">RETOUR</button>
+    </div>
+
+    <div class="panel hidden" id="controlsPanel">
+      <div class="panelTitle">COMMANDES</div>
+      <table class="controls">
+        <tr><td>Déplacement</td><td>&#8592; &#8594; &nbsp;/&nbsp; Q D / A D</td></tr>
+        <tr><td>Saut + double saut</td><td>&#8593; / Z / W / Espace</td></tr>
+        <tr><td>Plongée / descendre</td><td>&#8595; / S</td></tr>
+        <tr><td>Attaque rapide</td><td>J (PRISME/VORTEX/ÉCLIPSE : onde à distance — ORION : flèche d'énergie — KOJO : orbe rouge explosif)</td></tr>
+        <tr><td>Attaque spéciale (chargée)</td><td>K (PRISME/VORTEX/ÉCLIPSE : laser plein écran — KOJO : orbe maudit, la victime passe à 400 % pendant 3 s !)</td></tr>
+        <tr><td>Parade (protège toutes les directions)</td><td>L (maintenir)</td></tr>
+        <tr><td>Combo de rythme (spéciale bloquée)</td><td>Flèches / ZQSD au rythme</td></tr>
+        <tr><td>Pause (solo)</td><td>Échap</td></tr>
+        <tr><td>Son on/off</td><td>M</td></tr>
+      </table>
+      <div class="hint">3 vies chacun. Les dégâts en % augmentent le recul : plus tu es abîmé, plus tu voles loin. Sors de l'arène = KO ! Une spéciale non parée élimine directement — même le laser : SAUTE par-dessus ! L'orbe maudit de KOJO te fige à 400 % pendant 3 s : PARADE (L) ou saute, ou n'importe quel coup t'envoie en orbite. Parée, le temps s'arrête et un combo de rythme 10 s décide tout : le moins d'erreurs gagne. Le duel n'est affiché qu'aux deux joueurs concernés ; les autres voient « duel en cours » et continuent de jouer.</div>
+      <button id="btnBack2" class="btn small">RETOUR</button>
+    </div>
+
+    <div class="footer">Pixel art procédural — Musiques : Pink Sound (Pixabay) — Multijoueur P2P (WebRTC / PeerJS) — Propulsé par GitHub Pages</div>
+  </div>
+
+  <div id="auth" class="overlay hidden">
+    <div class="panel authPanel">
+      <div id="authTitle" class="panelTitle">CONNEXION</div>
+      <div class="label">Compte sauvegardé sur cet appareil. Commence avec NOVA, gagne 1 pièce par KO et invoque de nouveaux personnages à la gacha !</div>
+      <div class="authTabs">
+        <button id="tabLogin" class="btn tiny on">SE CONNECTER</button>
+        <button id="tabCreate" class="btn tiny">CRÉER UN COMPTE</button>
+      </div>
+      <input id="authPseudo" maxlength="12" placeholder="PSEUDO" autocomplete="off" spellcheck="false">
+      <input id="authPin" type="password" inputmode="numeric" maxlength="4" placeholder="CODE À 4 CHIFFRES">
+      <div id="authErr" class="status"></div>
+      <button id="btnAuthGo" class="btn">SE CONNECTER</button>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <div class="panelTitle">PAUSE</div>
+      <button id="btnResume" class="btn">REPRENDRE</button>
+      <button id="btnQuit" class="btn small">QUITTER (MENU)</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <div class="panel">
+      <div id="winner" class="big">VICTOIRE !</div>
+      <button id="btnRematch" class="btn">REJOUER</button>
+      <button id="btnMenu2" class="btn small">MENU</button>
+    </div>
+  </div>
+
+  <div id="netlost" class="overlay hidden">
+    <div class="panel">
+      <div class="big lose">ADVERSAIRE DÉCONNECTÉ</div>
+      <button id="btnMenu3" class="btn small">MENU</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if (typeof Peer === 'undefined') { document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>'); }</script>
+<script src="js/art.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+<script src="js/music.js"></script>
+<script src="js/account.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
