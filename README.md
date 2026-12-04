@@ -89,6 +89,19 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
 - En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
   avec ta collection.
 
+## Mode admin
+
+- Un bouton **ADMIN** (barre de compte du menu principal) ouvre le panneau du mode admin.
+- Le **code administrateur** (4 chiffres, réservé au développeur) débloque le compte
+  **une seule fois** : ensuite, le mode s'**active** et se **désactive** librement depuis
+  le panneau, sans jamais retaper le code.
+- **Mode actif** : les **9 personnages du jeu** (NOVA + les 8 gacha, ÉCLIPSE et KOJO
+  inclus) sont sélectionnables partout — solo, salon en ligne et inventaire (étiquette
+  dorée « ADMIN » sur les persos non possédés réellement). Badge doré « MODE ADMIN »
+  dans la barre de compte.
+- L'économie est intacte : pièces, taux de gacha et stats ne changent pas. Le déblocage
+  admin est mémorisé par compte (localStorage) ; la désactivation restaure ta collection.
+
 ## Personnages (9)
 
 Ordre = puissance croissante. Les 8 autres se gagnent **uniquement** à la gacha.
@@ -126,8 +139,13 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   convergent, étincelles d'invulnérabilité et étoiles d'étourdissement. **Chaque personnage
   a sa silhouette signature** : antenne-foudre de VOLT, chapeau de VORTEX, couronne de
   GAÏA, cape et couronne d'éclipse d'ÉCLIPSE, **le sprite image de KOJO (celle fournie par
-  le joueur) animé par la pose, entouré d'éclairs violets/cyan et suivi de ses orbes
-  jumeaux rouge/violet** (et l'**aura violette** qui crépite sur sa victime
+  le joueur) en VRAIE animation multi-frames** — chevelure d'argent et bas du manteau qui
+  ondulent à l'arrêt, jambes en ciseaux et rebond du corps à la course, flexion arrière
+  puis propulsion avant à l'attaque, rassemblement puis libération montante en spéciale,
+  accroupissement pulsé à la charge : chaque frame est dérivée de l'image originale par
+  découpage par lignes (personnage jamais redessiné), rendu réduit au gabarit des autres
+  combattants (~28 px), entouré d'éclairs violets/cyan et suivi de ses orbes
+  jumeaux rouge/violet (et l'**aura violette** qui crépite sur sa victime
   maudite à 400 %)… Les 3 mascottes du menu montrent tes personnages possédés.
 - **HUD avec portraits pixel** (une variante de visage par personnage), pourcentages qui
   « pop » quand ils montent, vies en **cristaux**, jauge de garde qui clignote en rouge
@@ -143,9 +161,13 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
 - Pixel art généré procéduralement (aucune image externe), **sauf KOJO** : le personnage
   provient de l'image pixel art fournie par le joueur, intégrée en base64 dans `art.js`
   (fond, éclairs d'ambiance et texte du bas rognés, personnage strictement intact) et
-  animé uniquement par transformations de pose (flottement divin, inclinaisons, miroir
-  selon la direction, flash blanc sur dégât). Un corps procédural de secours assure le
-  rendu avant le chargement de l'image et hors navigateur (tests).
+  animé en **vraies frames** : au chargement, `buildKojoFrames()` décline l'image en 28
+  frames par découpage par lignes (ondulation de la chevelure et du manteau, ciseaux de
+  jambes à la course, inclinaisons d'attaque/spéciale, accroupissement de charge et de
+  parade) — chaque frame n'est qu'un décalage géométrique de l'original, jamais un
+  redessin. Rendu réduit à l'échelle 0,52 (~28 px) pour coller au gabarit des autres
+  combattants. Un corps procédural de secours assure le rendu avant le chargement de
+  l'image et hors navigateur (tests).
 - **Compte & sauvegarde** : `js/account.js` — comptes dans `localStorage`
   (`pw_accounts_v1`), session (`pw_session_v1`), code PIN haché (FNV-1a, jamais en clair),
   économie (pièces, tirage pondéré exactement conforme aux taux affichés, remboursement
