@@ -50,23 +50,36 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
   - **K — orbe maudit** : la victime passe à **400 % pendant 3 s** — n'importe quel coup
     l'envoie voler ! Ses vrais dégâts s'accumulent « sous » la malédiction et reviennent à
     la fin du sort. **Parade (L) le bloque net** : pas de malédiction.
-- **Le combo de rythme** : si la spéciale est bloquée par une parade, le temps s'arrête et un
-  duel de rythme de **10 secondes** commence, avec une **transition sonore** : une
-  **explosion 8-bit** frappe pile sur la coupure du fond sonore, puis la musique du duel
-  **monte de 0 à 100 % en 1 seconde** pendant que le temps est gelé, et le duel démarre
-  sur la musique dédiée (120 BPM). Des flèches
-  (haut / bas / gauche / droite) convergent vers leur cible depuis les quatre directions :
-  appuie sur la touche pile quand la flèche se superpose à sa cible, **sur le rythme**.
+- **Le combo de rythme** : si la spéciale est bloquée par une parade, le temps s'arrête
+  et un duel de rythme commence, avec une **transition sonore** : une **explosion 8-bit**
+  frappe pile sur la coupure du fond sonore, puis la musique du duel **monte de 0 à 100 %
+  en 1 seconde** pendant que le temps est gelé, et le duel démarre sur la musique dédiée
+  (120 BPM). Des flèches (haut / bas / gauche / droite) convergent vers leur cible depuis
+  les quatre directions : appuie sur la touche pile quand la flèche se superpose à sa
+  cible, **sur le rythme**.
+  - **Présentation cinématique** : **aucun fond noir** — le monde reste visible et la caméra
+    **zoome sur les deux duellistes** (moitié gauche de l'écran, travelling d'entrée) pendant
+    que le jeu de flèches occupe la **moitié droite**, avec cadre doré, anneaux qui pulsent
+    sur chaque temps, traînées derrière les flèches, jugements qui rebondissent et
+    **compteur de combo (x2, x3…)** — la note du `duelHit` **monte avec l'enchaînement**.
+  - **Les duellistes se battent en direct** : chaque touche réussie lance une
+    **onde de choc jaune** (telle une frappe) de ton personnage vers son ennemi, qui
+    encaisse et grimace ; chaque **erreur** fait **reculer** ton personnage qui prend
+    **+20 %** avec une **onde de choc rouge**.
   - **Retour visuel** : un **PARFAIT** fait gicler une gerbe d'étincelles jaunes depuis la
-    touche réussie avec un **gros camera shake** de tout l'écran du combo ; un **BIEN**
-    produit une petite gerbe d'étincelles, sans tremblement.
-  - Le joueur avec le **moins d'erreurs** gagne le combo.
-  - **Attaquant gagnant** : sa spéciale passe et **un shot** le défenseur.
-  - **Défenseur gagnant** : l'attaquant meurt en se prenant un **contre**.
-  - Égalité d'erreurs : avantage au défenseur.
+    touche réussie avec un **gros camera shake** ; un **BIEN** produit une petite gerbe
+    d'étincelles, sans tremblement.
+  - **Plus de limite de 10 secondes** : le combo dure jusqu'à ce que l'un des deux
+    duellistes ait cumulé **3 ERREURS** (pips d'erreurs visibles en haut de la zone de
+    flèches). **Au-delà de 10 s, la vitesse augmente progressivement** — la musique ET
+    les flèches accélèrent ensemble (indicateur « VITESSE ×N »), jusqu'à la faute.
+  - **Plus de one-shot** : le perdant du combo encaisse simplement **+100 %** (projection
+    violente, mais pas d'élimination directe — s'il sort de l'arène ensuite, le KO est
+    crédité au vainqueur du combo).
+  - Égalité d'erreurs au moment de la fin : avantage au défenseur.
   - **Duel privé** : seuls les deux joueurs du combo voient l'écran du duel (annonces
     réseau envoyées uniquement à eux deux). Les autres reçoivent une bannière
-    « DUEL EN COURS : Px vs Py », continuent de jouer, et voient le KO final.
+    « DUEL EN COURS : Px vs Py », continuent de jouer, et voient la projection finale.
     En solo, un duel déclenché entre deux IA se joue en arrière-plan de la même façon.
 - Plateformes fines : appuie sur Bas pour descendre.
 
@@ -91,14 +104,21 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
   Chaque skin a son identité — aucune aura ne se ressemble :
   - **VORTEX PRIMORDIAL** : spirales d'émeraude et rafales orbitales ;
   - **ÉCLIPSE TOTALE** : couronne carmin et braises sombres montantes ;
-  - **KOJO INFINI** : sphère du vide, orbes en ∞ et crépitement violet.
-  Le skin s'équipe automatiquement au déblocage et se **desactive/reactive** librement
+  - **KOJO INFINI** : sphère du vide, orbes en ∞ et crépitement violet — et le skin
+    **remplace vraiment le sprite en combat** : la pose « chevelure hérissée » de
+    l'image fournie (avec ses vues de côté recolorées) s'affiche partout, pas seulement
+    l'aura.
+  Le skin s'équipe automatiquement au déblocage et se **désactive/réactive** librement
   via le bouton **SKIN : ON/OFF** de la carte du personnage dans l'inventaire. Les
   skins restent liés aux doublons (le mode admin donne les personnages, pas les skins).
-- **KOJO, l'image fournie** : KOJO est rendu avec les images pixel art fournies par le
-  joueur (vue de face), complétées par une **vue de côté générée** pour le jeu — avec de
+- **KOJO, les images fournies** : la pose « mains dans les poches » (manteau bleu) est le
+  sprite de base du jeu ; la pose « chevelure hérissée » est le skin exclusif KOJO INFINI.
+  Chacune est rendue de face (menus) et en **vue de côté générée** pour le jeu, avec de
   vraies animations multi-frames : les bras, les jambes et les cheveux bougent dans
   chaque état (course, saut, chute, attaque, spéciale, parade, touché).
+- **IA à la force de leur personnage** : chaque IA est skillée selon SON personnage
+  (KOJO et ÉCLIPSE réagissent vite, parade souvent et décoiffent le combo ; TITAN reste
+  plus lent et bourrin) — en combat comme en précision sur les flèches du combo.
 - **Stats** : KO, invocations et victoires sont comptées par compte (panneau Inventaire).
 - En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
   avec ta collection.
@@ -164,24 +184,29 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
 - **HUD avec portraits pixel** (une variante de visage par personnage), pourcentages qui
   « pop » quand ils montent, vies en **cristaux**, jauge de garde qui clignote en rouge
   sous 30 %, **pièce dorée + total** en haut au centre.
-- **Combo de rythme encore plus lisible** : cadre à coins dorés, anneaux qui pulsent sur
-  chaque temps de la musique, traînées derrière les flèches, ondes de choc sur les touches
-  réussies, jugements qui rebondissent, **compteur de combo (x2, x3…)** — et la note du
-  `duelHit` **monte avec l'enchaînement**.
+- **Combo de rythme encore plus lisible** : cible et flèches sur la **moitié droite**
+  (séparation dorée et coins, léger dégradé de lisibilité — le monde et les duellistes
+  restent visibles à gauche en zoom), **pips d'erreurs** (3 par duelliste), jugements qui
+  rebondissent, **compteur de combo (x2, x3…)** et indicateur **« VITESSE ×N »** qui
+  s'illumine pendant l'accélération — et la note du `duelHit` **monte avec
+  l'enchaînement**.
 
 ## Technique
 
 - HTML5 / Canvas 480x270 (upscale "pixelated"), JavaScript vanilla, aucun build.
 - Pixel art généré procéduralement (aucune image externe), **sauf KOJO** : le personnage
-  provient de l'image pixel art fournie par le joueur, intégrée en base64 dans `art.js`
-  (fond, éclairs d'ambiance et texte du bas rognés, personnage strictement intact) et
-  animé en **vraies frames** : au chargement, `buildKojoFrames()` décline l'image en 28
-  frames par découpage par lignes (ondulation de la chevelure et du manteau, ciseaux de
-  jambes à la course, inclinaisons d'attaque/spéciale, accroupissement de charge et de
-  parade) — chaque frame n'est qu'un décalage géométrique de l'original, jamais un
-  redessin. Rendu réduit à l'échelle 0,52 (~28 px) pour coller au gabarit des autres
-  combattants. Un corps procédural de secours assure le rendu avant le chargement de
-  l'image et hors navigateur (tests).
+  provient des deux images pixel art fournies par le joueur (base « mains dans les
+  poches » et skin « chevelure hérissée »), intégrées en base64 dans `js/kojo.js` — module
+  autonome chargé après `art.js` qui surcharge proprement le rendu KOJO. Au chargement,
+  `buildKojoFramesFrom()` décline chaque image en frames par découpage par lignes
+  (ondulation de la chevelure et du manteau, ciseaux de jambes à la course,
+  inclinaisons d'attaque/spéciale, accroupissement de charge et de parade) — chaque
+  frame n'est qu'un décalage géométrique de l'original, jamais un redessin ; le rendu est
+  réduit au gabarit des autres combattants (~28 px). Les **vues de côté** (17 frames :
+  course, saut, chute, attaque, spéciale, parade, touché) sont dessinées dans la palette du
+  skin et **recolorées pixel par pixel** (`kojoRecolor`) pour la version de base. Le skin
+  exclusif KOJO INFINI remplace le sprite partout en combat quand il est équipé. Un corps
+  procédural de secours assure le rendu avant le chargement et hors navigateur (tests).
 - **Compte & sauvegarde** : `js/account.js` — comptes dans `localStorage`
   (`pw_accounts_v1`), session (`pw_session_v1`), code PIN haché (FNV-1a, jamais en clair),
   économie (pièces, tirage pondéré exactement conforme aux taux affichés, remboursement
@@ -218,14 +243,27 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   (0,47 s, déposé à la racine du dépôt) frappe à plein volume sur la coupure du fond sonore,
   juste avant la montée de la musique du duel. Si le fichier manque, un boum chiptune
   équivalent (bruit bitcrushé + carré grave) est synthétisé à la volée par `Sfx.explosion()`.
-- **Étincelles des touches** : chaque touche réussie du combo fait gicler des étincelles
+- **Étincelles et ondes du combo** : chaque touche réussie fait gicler des étincelles
   jaunes (`duelSparks`) depuis la flèche visée — gerbe de 22 particules (pixels 3x3,
   vie ~0,5 s, gravité légère) + **camera shake** d'amplitude 16 sur un **PARFAIT**, petite
-  gerbe de 8 particules sans shake sur un **BIEN**. Les particules vivent dans l'état du
-  duel et `drawDuel` applique le tremblement via `this.shake` (déjà atténué par `render()`).
+  gerbe de 8 particules sans shake sur un **BIEN** — et une **onde de choc jaune**
+  (`duelwave`) file du duelliste vers son ennemi (`duelStrike`). Chaque **erreur** fait
+  reculer le fautif, lui inflige **+20 %** et déclenche un **anneau rouge** (`ring` variante
+  `red`) + déflagration + dégâts flottants (`duelFail`). Les particules vivent dans l'état
+  du duel et `drawDuelUI` applique le tremblement via `this.shake` (déjà atténué par
+  `render()`).
+- **Le combo accélère** : `duelSpeedAt(t)` donne la vitesse (x1 jusqu'à 10 s, puis
+  +7 %/s). Les temps des notes sont **pré-calculés** par cette formule déterministe
+  (même graine = mêmes temps sur les deux machines en ligne) et la **musique suit** :
+  `Music.setDuelRate()` ajuste le `playbackRate` de la piste à chaque pas de simulation.
+  La fin arrive dès que quelqu'un cumule **3 erreurs** (`DUEL_MAX_ERR`) — plafond de
+  sécurité à 50 s si personne ne faute, et le perdant prend **+100 %** (`applyDuelEnd`)
+  au lieu d'un one-shot.
 - Le combo de rythme est synchronisé en ligne : le défenseur tire la graine (seed), les deux
-  machines génèrent la même séquence de flèches, puis échangent leurs compteurs d'erreurs
-  (`duelres`) pour désigner le gagnant de façon identique des deux côtés. L'annonce du duel
+  machines génèrent la même séquence de flèches (temps pré-calculés par la formule
+  d'accélération — déterministes), puis échangent leurs compteurs d'erreurs (`duelres` dès
+  qu'un côté cumule ses 3 fautes — l'autre machine interrompt son combo à la réception)
+  pour désigner le gagnant de façon identique des deux côtés. L'annonce du duel
   (`duel`) est envoyée **en privé** aux deux protagonistes (`sendTo`) et un simple avis
   public (`dueln`) prévient les spectateurs.
 - Multijoueur : WebRTC P2P avec signalisation PeerJS (serveur public gratuit) ;
