@@ -85,6 +85,20 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
   orbe) ou au corps à corps, le kill est bien crédité sur la machine du tueur.
 - **GACHA — Invocation stellaire** : **10 pièces = 1 invocation**, tirage pondéré par
   rareté. Doublon = **8 pièces rendues**. Les taux exacts sont affichés dans le panneau.
+- **SKINS EXCLUSIFS — doublon LÉGENDAIRE ou DIVIN** : en plus des 8 pièces rendues, un
+  doublon de VORTEX, ÉCLIPSE ou KOJO débloque **le skin exclusif du personnage** (une
+  seule fois par perso) : une variante stylée avec une **aura visuelle unique**.
+  Chaque skin a son identité — aucune aura ne se ressemble :
+  - **VORTEX PRIMORDIAL** : spirales d'émeraude et rafales orbitales ;
+  - **ÉCLIPSE TOTALE** : couronne carmin et braises sombres montantes ;
+  - **KOJO INFINI** : sphère du vide, orbes en ∞ et crépitement violet.
+  Le skin s'équipe automatiquement au déblocage et se **desactive/reactive** librement
+  via le bouton **SKIN : ON/OFF** de la carte du personnage dans l'inventaire. Les
+  skins restent liés aux doublons (le mode admin donne les personnages, pas les skins).
+- **KOJO, l'image fournie** : KOJO est rendu avec les images pixel art fournies par le
+  joueur (vue de face), complétées par une **vue de côté générée** pour le jeu — avec de
+  vraies animations multi-frames : les bras, les jambes et les cheveux bougent dans
+  chaque état (course, saut, chute, attaque, spéciale, parade, touché).
 - **Stats** : KO, invocations et victoires sont comptées par compte (panneau Inventaire).
 - En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
   avec ta collection.
