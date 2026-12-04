@@ -61,7 +61,7 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
     touche réussie avec un **gros camera shake** de tout l'écran du combo ; un **BIEN**
     produit une petite gerbe d'étincelles, sans tremblement.
   - Le joueur avec le **moins d'erreurs** gagne le combo.
-  - **Attaquant gagnant** : sa spéciale passe et **un shot** le défenseur.
+  - **Attaquant gagnant** : sa spéciale passe et **one shot** le défenseur.
   - **Défenseur gagnant** : l'attaquant meurt en se prenant un **contre**.
   - Égalité d'erreurs : avantage au défenseur.
   - **Duel privé** : seuls les deux joueurs du combo voient l'écran du duel (annonces
@@ -84,7 +84,7 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
   signé par la machine de la victime** : hôte ou invité, à distance (onde, flèche, laser,
   orbe) ou au corps à corps, le kill est bien crédité sur la machine du tueur.
 - **GACHA — Invocation stellaire** : **10 pièces = 1 invocation**, tirage pondéré par
-  rareté. Doublon = **2 pièces rendues**. Les taux exacts sont affichés dans le panneau.
+  rareté. Doublon = **8 pièces rendues**. Les taux exacts sont affichés dans le panneau.
 - **Stats** : KO, invocations et victoires sont comptées par compte (panneau Inventaire).
 - En solo, les IA tirent leurs personnages **parmi ton inventaire** : elles grandissent
   avec ta collection.
@@ -125,8 +125,9 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   4 segments qui ondule, écrasement à la réception, aura de charge avec particules qui
   convergent, étincelles d'invulnérabilité et étoiles d'étourdissement. **Chaque personnage
   a sa silhouette signature** : antenne-foudre de VOLT, chapeau de VORTEX, couronne de
-  GAÏA, cape et couronne d'éclipse d'ÉCLIPSE, **halo d'or, chevelure d'argent et orbes
-  jumeaux rouge/violet de KOJO** (et l'**aura violette** qui crépite sur sa victime
+  GAÏA, cape et couronne d'éclipse d'ÉCLIPSE, **le sprite image de KOJO (celle fournie par
+  le joueur) animé par la pose, entouré d'éclairs violets/cyan et suivi de ses orbes
+  jumeaux rouge/violet** (et l'**aura violette** qui crépite sur sa victime
   maudite à 400 %)… Les 3 mascottes du menu montrent tes personnages possédés.
 - **HUD avec portraits pixel** (une variante de visage par personnage), pourcentages qui
   « pop » quand ils montent, vies en **cristaux**, jauge de garde qui clignote en rouge
@@ -139,7 +140,12 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
 ## Technique
 
 - HTML5 / Canvas 480x270 (upscale "pixelated"), JavaScript vanilla, aucun build.
-- Pixel art généré procéduralement (aucune image externe).
+- Pixel art généré procéduralement (aucune image externe), **sauf KOJO** : le personnage
+  provient de l'image pixel art fournie par le joueur, intégrée en base64 dans `art.js`
+  (fond, éclairs d'ambiance et texte du bas rognés, personnage strictement intact) et
+  animé uniquement par transformations de pose (flottement divin, inclinaisons, miroir
+  selon la direction, flash blanc sur dégât). Un corps procédural de secours assure le
+  rendu avant le chargement de l'image et hors navigateur (tests).
 - **Compte & sauvegarde** : `js/account.js` — comptes dans `localStorage`
   (`pw_accounts_v1`), session (`pw_session_v1`), code PIN haché (FNV-1a, jamais en clair),
   économie (pièces, tirage pondéré exactement conforme aux taux affichés, remboursement

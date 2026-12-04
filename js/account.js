@@ -9,13 +9,13 @@
    - chaque KO réalisé par le joueur local rapporte 1 pièce ;
    - 10 pièces = 1 invocation (gacha) ;
    - tirage pondéré : plus le personnage est fort, plus son taux est bas ;
-   - doublon = 2 pièces rendues en compensation. */
+   - doublon = 8 pièces rendues en compensation. */
 
 const PWA = (function () {
   const KEY_ACC = 'pw_accounts_v1';
   const KEY_SES = 'pw_session_v1';
   const GACHA_COST = 10;
-  const DUP_REFUND = 2;
+  const DUP_REFUND = 8;
 
   /* Pool gacha : taux en % (total = 100 pile). Force croissante du bas vers le haut.
      KOJO le dieu déchu est la carte la plus rare du jeu (2 %, divin comme ÉCLIPSE). */
