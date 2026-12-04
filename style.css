@@ -121,6 +121,22 @@ input#joinCode:focus { border-color: var(--accent); }
 .charCard.locked:hover { transform: none; }
 .lockTag { font-size: 6px; color: var(--accent2); letter-spacing: 1px; }
 .charCard.deny { animation: denyShake .35s steps(6) both; }
+
+/* ---- skins exclusifs (doublons légendaires/divins) ---- */
+.skinBtn {
+  font-family: inherit; font-size: 7px; letter-spacing: 1px;
+  padding: 3px 6px; margin-top: 2px; cursor: pointer;
+  background: #10131f; color: #8a92b8;
+  border: 2px solid #2a3052; box-shadow: 0 2px 0 rgba(0,0,0,.4);
+}
+.skinBtn:hover { border-color: #8a92b8; }
+.skinBtn.on {
+  color: var(--gold); border-color: var(--gold);
+  background: rgba(255, 215, 110, .08);
+  text-shadow: 0 0 6px rgba(255, 215, 110, .5);
+}
+.charCard.skinOn { border-color: rgba(255, 215, 110, .55); }
+.charCard.skinOn .charName { text-shadow: 0 0 7px rgba(255, 215, 110, .55); }
 @keyframes denyShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
