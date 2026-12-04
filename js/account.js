@@ -9,13 +9,22 @@
    - chaque KO réalisé par le joueur local rapporte 1 pièce ;
    - 10 pièces = 1 invocation (gacha) ;
    - tirage pondéré : plus le personnage est fort, plus son taux est bas ;
-   - doublon = 8 pièces rendues en compensation. */
+   - doublon = 8 pièces rendues en compensation.
+
+   MODE ADMIN : bouton ADMIN du menu principal. Le code administrateur (4 chiffres,
+   connu du développeur) débloque le compte UNE SEULE FOIS ; ensuite la personne peut
+   activer ou désactiver le mode à volonté. Mode actif = les 9 personnages du jeu
+   (NOVA + les 8 gacha) sont tous jouables, sans toucher à l'économie (pièces, gacha). */
 
 const PWA = (function () {
   const KEY_ACC = 'pw_accounts_v1';
   const KEY_SES = 'pw_session_v1';
   const GACHA_COST = 10;
   const DUP_REFUND = 8;
+
+  /* Code administrateur : débloque le mode admin (tous les personnages).
+   * Comparé en clair côté client uniquement au moment de la saisie — jamais stocké. */
+  const ADMIN_CODE = '5485';
 
   /* Pool gacha : taux en % (total = 100 pile). Force croissante du bas vers le haut.
      KOJO le dieu déchu est la carte la plus rare du jeu (2 %, divin comme ÉCLIPSE). */
@@ -55,6 +64,9 @@ const PWA = (function () {
       if (!Array.isArray(a.chars)) a.chars = ['nova'];
       if (a.chars.indexOf('nova') === -1) a.chars.unshift('nova');
       if (!a.stats || typeof a.stats !== 'object') a.stats = { kills: 0, pulls: 0, wins: 0 };
+      if (!a.admin || typeof a.admin !== 'object') a.admin = { unlocked: false, on: false };
+      a.admin.unlocked = !!a.admin.unlocked;
+      a.admin.on = !!a.admin.unlocked && !!a.admin.on;
     }
     current = lsGet(KEY_SES) || null;
     if (current && !accounts[current]) { current = null; lsSet(KEY_SES, ''); }
@@ -82,7 +94,8 @@ const PWA = (function () {
       if (accounts[pseudo]) return { err: 'CE PSEUDO EXISTE DÉJÀ — CONNECTE-TOI !' };
       accounts[pseudo] = {
         pin: hashPin(pin), coins: 0, chars: ['nova'],
-        stats: { kills: 0, pulls: 0, wins: 0 }, created: Date.now()
+        stats: { kills: 0, pulls: 0, wins: 0 }, admin: { unlocked: false, on: false },
+        created: Date.now()
       };
       save();
       setSession(pseudo);
@@ -112,8 +125,53 @@ const PWA = (function () {
       return a.coins;
     },
 
-    owned() { const a = me(); return a ? a.chars.slice() : ['nova']; },
-    has(id) { const a = me(); return !!a && a.chars.indexOf(id) !== -1; },
+    owned() {
+      const a = me();
+      if (!a) return ['nova'];
+      /* mode admin actif : les 9 personnages du jeu sont jouables (NOVA + pool gacha) */
+      if (a.admin.on) {
+        const ids = ['nova'];
+        for (const c of POOL) if (c.id !== 'nova') ids.push(c.id);
+        return ids;
+      }
+      return a.chars.slice();
+    },
+    has(id) {
+      const a = me();
+      if (!a) return false;
+      if (a.admin.on) return true;
+      return a.chars.indexOf(id) !== -1;
+    },
+    /* possession RÉELLE (ignoré le mode admin) : pour l'étiquette « ADMIN » de l'inventaire */
+    hasReal(id) { const a = me(); return !!a && a.chars.indexOf(id) !== -1; },
+
+    /* ---------- mode admin ---------- */
+    admin() {
+      const a = me();
+      if (!a) return { unlocked: false, on: false };
+      return { unlocked: !!a.admin.unlocked, on: !!a.admin.unlocked && !!a.admin.on };
+    },
+
+    /* première saisie du code : débloque le compte et active le mode tout de suite.
+     * Une fois débloqué, plus jamais besoin de retaper le code (activer/désactiver librement). */
+    adminUnlock(code) {
+      const a = me();
+      if (!a) return { err: 'CONNECTE-TOI POUR UTILISER LE MODE ADMIN !' };
+      if (String(code).trim() !== ADMIN_CODE) return { err: 'CODE ADMIN INCORRECT' };
+      a.admin.unlocked = true;
+      a.admin.on = true;
+      save();
+      return { ok: true };
+    },
+
+    /* activer / désactiver (réservé aux comptes déjà débloqués) */
+    adminSet(on) {
+      const a = me();
+      if (!a || !a.admin.unlocked) return { err: 'CODE ADMIN REQUIS D\'ABORD' };
+      a.admin.on = !!on;
+      save();
+      return { ok: true, on: a.admin.on };
+    },
 
     /* index CHAR_DEFS des personnages possédés (pour le choix solo / IA) */
     ownedIdx() {
