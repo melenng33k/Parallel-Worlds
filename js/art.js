@@ -499,11 +499,23 @@ function drawStage(ctx, th, t) {
 
 /* ---------- Sprite KOJO : l'image pixel art fournie par le joueur, intégrée TELLE QUELLE ----------
    Le personnage est celui de l'image donnée (fond, éclairs d'ambiance et texte rognés,
-   personnage intact). L'animation ne redessine JAMAIS le personnage : elle transforme
-   la pose (flottement, inclinaisons, miroir selon la direction) et la version blanche
-   du sprite sert de flash de dégât. */
+   personnage intact). VRAIE ANIMATION MULTI-FRAMES : au chargement, l'image source est
+   déclinée en frames par découpage par lignes — chevelure d'argent et bas du manteau qui
+   ondulent (idle), jambes en ciseaux avec rebond du corps (course), flexion arrière puis
+   propulsion avant (attaque), rassemblement puis libération (spéciale), accroupissement
+   pulsé (charge). Chaque frame n'est qu'un décalage géométrique de l'image originale :
+   JAMAIS un redessin du personnage. Le rendu est réduit (échelle 0,52, ~28 px de haut)
+   pour coller au gabarit des autres combattants ; la version blanche de chaque frame
+   sert de flash de dégât. */
 var KOJO_PNG = 'data:image/png;base64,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';
-var KOJOSPR = { ready: false, cv: null, flashCv: null, w: 0, h: 0, _tried: false };
+var KOJOSPR = {
+  ready: false, cv: null, flashCv: null, w: 0, h: 0,
+  dw: 0, dh: 0,            // dimensions affichées (réduites)
+  scaled: null,            // sprite mis à l'échelle (base des frames)
+  idle: null, run: null, jump: null, fall: null,
+  attack: null, special: null, charge: null, block: null, hurt: null,
+  _tried: false
+};
 function initKojoSprite() {
   if (KOJOSPR._tried || typeof document === 'undefined' || typeof Image === 'undefined') return;
   KOJOSPR._tried = true;
@@ -522,28 +534,137 @@ function initKojoSprite() {
     fcx.fillStyle = '#ffffff';
     fcx.fillRect(0, 0, fc.width, fc.height);
     KOJOSPR.cv = cv; KOJOSPR.flashCv = fc; KOJOSPR.w = img.width; KOJOSPR.h = img.height;
+    buildKojoFrames();          // VRAIE animation : décline l'image en frames
     KOJOSPR.ready = true;
   };
   img.src = KOJO_PNG;
 }
-/* pose animée du sprite : ancré aux pieds, flottement divin à l'arrêt, inclinaisons en action */
+
+/* Décline le sprite en frames animées : découpage par lignes de l'image originale,
+   avec pour chaque ligne un décalage horizontal (ondulation, ciseaux de jambes,
+   inclinaison), un étirement vertical ancré aux pieds et un décalage vertical global.
+   Aucun pixel du personnage n'est redessiné — seuls des décalages géométriques. */
+function buildKojoFrames() {
+  const K = KOJOSPR;
+  K.dw = Math.round(K.w * 0.52);            // rendu plus petit : 29x54 → 15x28
+  K.dh = Math.round(K.h * 0.52);
+  const S = document.createElement('canvas');
+  S.width = K.dw; S.height = K.dh;
+  const sc = S.getContext('2d');
+  sc.imageSmoothingEnabled = false;
+  sc.drawImage(K.cv, 0, 0, K.dw, K.dh);
+  K.scaled = S;
+
+  const legY = Math.round(K.dh * 0.70);      // ligne des jambes
+  const hairEnd = Math.round(K.dh * 0.42);   // bas de la chevelure d'argent
+  const coatY0 = Math.round(K.dh * 0.60);    // haut du bas du manteau
+
+  /* une frame : sx (largeur centrée), sy (hauteur ancrée aux pieds), dyAll (offset vertical),
+     dxFn(yd) → décalage horizontal de la ligne yd (nombre, ou {l, r} pour ciseaux jambes) */
+  function frame(sx, sy, dyAll, dxFn) {
+    const F = document.createElement('canvas');
+    F.width = K.dw + 12; F.height = K.dh + 4;
+    const c = F.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    const ox = 6, oy = 2 + (dyAll | 0);
+    const w = Math.max(1, Math.round(K.dw * (sx || 1)));
+    const x0 = ox + Math.round((K.dw - w) / 2);
+    for (let yd = 0; yd < K.dh; yd++) {
+      const ys = Math.max(0, Math.min(K.dh - 1, Math.round((K.dh - 1) - (K.dh - 1 - yd) / (sy || 1))));
+      const o = dxFn(yd) || 0;
+      const isPair = typeof o === 'object';
+      const dl = isPair ? o.l : (o | 0);
+      const dr = isPair ? o.r : (o | 0);
+      if (dl === dr) {
+        c.drawImage(S, 0, ys, K.dw, 1, x0 + dl, oy + yd, w, 1);
+      } else {
+        const half = Math.max(1, w >> 1);
+        c.drawImage(S, 0, ys, half, 1, x0 + dl, oy + yd, half, 1);
+        c.drawImage(S, half, ys, K.dw - half, 1, x0 + half + dr, oy + yd, w - half, 1);
+      }
+    }
+    const FL = document.createElement('canvas');
+    FL.width = F.width; FL.height = F.height;
+    const fc2 = FL.getContext('2d');
+    fc2.drawImage(F, 0, 0);
+    fc2.globalCompositeOperation = 'source-in';
+    fc2.fillStyle = '#ffffff';
+    fc2.fillRect(0, 0, FL.width, FL.height);
+    return { cv: F, flash: FL };
+  }
+
+  /* ondulation : chevelure (phase rapide) + bas du manteau (phase lente décalée) */
+  function waveDx(p) {
+    return (yd) => {
+      let dx = 0;
+      if (yd < hairEnd) dx += Math.sin(p + yd * 0.5) * 1.9 * Math.sin(Math.PI * yd / hairEnd);
+      else if (yd >= coatY0) dx += Math.sin(p * 0.72 + yd * 0.4 + 2.0) * 1.6 * ((yd - coatY0) / (K.dh - coatY0));
+      return Math.round(dx);
+    };
+  }
+
+  /* idle : chevelure + manteau qui ondulent — cycle de 8 frames (~10 fps) */
+  K.idle = [];
+  for (let i = 0; i < 8; i++) K.idle.push(frame(1, 1, 0, waveDx(i / 8 * Math.PI * 2)));
+
+  /* course : jambes en ciseaux + rebond du corps, calé sur stateT/4 comme les autres persos */
+  K.run = [];
+  for (let cph = 0; cph < 4; cph++) {
+    const st = [-1, 0, 1, 0][cph];
+    K.run.push(frame(1, 1, -(cph % 2), (yd) => (yd >= legY ? { l: -st, r: st } : Math.round((1 - yd / K.dh) * 1.5))));
+  }
+
+  /* saut / chute : jambes resserrées ou écartées (l'inclinaison aérienne est au rendu) */
+  K.jump = [frame(1, 1, 0, (yd) => (yd >= legY ? { l: -1, r: 1 } : Math.round(-(1 - yd / K.dh))))];
+  K.fall = [frame(1, 1, 0, (yd) => (yd >= legY ? { l: 1, r: -1 } : Math.round(1 - yd / K.dh)))];
+
+  /* attaque : flexion arrière (préparation) puis propulsions avant (4 frames) */
+  K.attack = [
+    frame(1, 1, 0, (yd) => Math.round(-(1 - yd / K.dh) * 1.5)),
+    frame(1, 1, 1, (yd) => Math.round((1 - yd / K.dh) * 2)),
+    frame(1, 1, 1, (yd) => Math.round((1 - yd / K.dh) * 3)),
+    frame(1, 1, 0, (yd) => Math.round((1 - yd / K.dh) * 2))
+  ];
+
+  /* spéciale : rassemblement (chevelure/manteau en arrière) puis libération montante */
+  K.special = [
+    frame(0.98, 1, -1, (yd) => (yd < hairEnd || yd >= coatY0 ? -1 : 0)),
+    frame(1, 1, -1, (yd) => Math.round((1 - yd / K.dh) * 2)),
+    frame(1, 1, -2, (yd) => Math.round((1 - yd / K.dh) * 3)),
+    frame(1, 1, -1, (yd) => Math.round((1 - yd / K.dh) * 4))
+  ];
+
+  /* charge : accroupissement pulsé (4 frames) */
+  K.charge = [];
+  for (let i = 0; i < 4; i++) K.charge.push(frame(1.04, i % 2 ? 0.93 : 0.96, 2, waveDx(i / 4 * Math.PI * 2)));
+
+  /* parade : légère contraction + flottement du manteau (2 frames) */
+  K.block = [frame(0.94, 0.97, 1, waveDx(0)), frame(0.96, 0.97, 1, waveDx(Math.PI * 0.9))];
+
+  /* touché : inclinaison arrière */
+  K.hurt = [frame(1, 1, 0, (yd) => Math.round(-(1 - yd / K.dh) * 2.5))];
+}
+
+/* pose animée : la frame choisie fait l'animation (ondulations, ciseaux, propulsion) ;
+   le rendu n'ajoute que les inclinaisons aériennes et le flottement divin à l'arrêt */
 function drawKojoSprite(ctx, f, t, s, flash, running) {
   const K = KOJOSPR;
-  let dy = 0, rot = 0, sx = 1, sy = 1;
-  if (running) { rot = 0.16; dy = Math.sin(t / 4); }
-  else if (s === 'jump') rot = -0.09;
-  else if (s === 'fall') rot = 0.07;
-  else if (s === 'attack' && f.stateT >= f.ASU) { rot = 0.2; dy = 1; }
-  else if (s === 'special' && f.stateT >= f.SSU) { rot = 0.13; dy = -1.2; }
-  else if (s === 'charge') { dy = 2.5; sy = 0.93; sx = 1.04; }
-  else if (s === 'block') { dy = 1; sx = 0.94; sy = 0.97; }
-  else if (s === 'hurt') rot = -0.14;
-  else { dy = Math.sin(t / 22) * 1.3; rot = Math.sin(t / 31) * 0.035; }   // idle : flottement divin
+  if (!K.ready || !K.idle) return;
+  let set, idx, dy = 0, rot = 0;
+  if (running) { set = K.run; idx = Math.floor(f.stateT / 4) % K.run.length; }
+  else if (s === 'jump') { set = K.jump; idx = 0; rot = -0.08; }
+  else if (s === 'fall') { set = K.fall; idx = 0; rot = 0.06; }
+  else if (s === 'attack') { set = K.attack; idx = f.stateT < f.ASU ? 0 : 1 + (Math.floor((f.stateT - f.ASU) / 3) % (K.attack.length - 1)); }
+  else if (s === 'special') { set = K.special; idx = f.stateT < f.SSU ? 0 : 1 + (Math.floor((f.stateT - f.SSU) / 3) % (K.special.length - 1)); }
+  else if (s === 'charge') { set = K.charge; idx = Math.floor(t / 5) % K.charge.length; }
+  else if (s === 'block') { set = K.block; idx = Math.floor(t / 12) % K.block.length; }
+  else if (s === 'hurt') { set = K.hurt; idx = 0; rot = -0.06; }
+  else { set = K.idle; idx = Math.floor(t / 6) % K.idle.length; dy = Math.sin(t / 24) * 0.8; rot = Math.sin(t / 33) * 0.02; }   // idle : flottement divin
+  const fr = flash ? set[idx].flash : set[idx].cv;
   ctx.save();
   ctx.translate(0, dy);
-  ctx.rotate(rot);
-  if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
-  ctx.drawImage(flash ? K.flashCv : K.cv, -K.w / 2, -K.h + 2, K.w, K.h);
+  if (rot) ctx.rotate(rot);
+  ctx.drawImage(fr, -K.dw / 2 - 6, -K.dh);
   ctx.restore();
 }
 
@@ -1324,7 +1445,7 @@ function drawCharPreview(cv, charIdx) {
   c.clearRect(0, 0, cv.width, cv.height);
   c.save();
   c.translate(cv.width / 2 + 2, cv.height - 3);
-  const ksc = (charIdx === 8 && KOJOSPR.ready) ? 3 * 22 / KOJOSPR.h : 3;   // KOJO image : même gabarit que les autres
+  const ksc = (charIdx === 8 && KOJOSPR.ready) ? 66 / KOJOSPR.dh : 3;   // KOJO image : même gabarit d'aperçu que les autres
   c.scale(ksc, ksc);
   const PREV = [
     fighterPalette(0, 0),      // NOVA
