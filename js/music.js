@@ -130,6 +130,14 @@ const Music = {
     } catch (e) { /* audio indisponible */ }
   },
 
+  /* VITESSE du combo : après 10 s, la musique (et les flèches) accélèrent
+     progressivement — le playbackRate suit la vitesse du rythme à chaque pas
+     de simulation. Sans effet si la piste n'est pas chargée. */
+  setDuelRate(r) {
+    if (!this.duelSrc) return;
+    try { this.duelSrc.playbackRate.value = r; } catch (e) { /* déjà arrêtée */ }
+  },
+
   stopDuel() {
     if (this.duelSrc) {
       const src = this.duelSrc;
