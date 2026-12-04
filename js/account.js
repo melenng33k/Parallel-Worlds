@@ -9,7 +9,9 @@
    - chaque KO réalisé par le joueur local rapporte 1 pièce ;
    - 10 pièces = 1 invocation (gacha) ;
    - tirage pondéré : plus le personnage est fort, plus son taux est bas ;
-   - doublon = 8 pièces rendues en compensation.
+   - doublon = 8 pièces rendues en compensation ;
+   - doublon LÉGENDAIRE ou DIVIN = en plus, le SKIN EXCLUSIF du personnage
+     (variante stylée avec une aura visuelle unique — flamme, vide, tempête...).
 
    MODE ADMIN : bouton ADMIN du menu principal. Le code administrateur (4 chiffres,
    connu du développeur) débloque le compte UNE SEULE FOIS ; ensuite la personne peut
@@ -39,6 +41,15 @@ const PWA = (function () {
     { id: 'kojo',    name: 'KOJO',    rarity: 'DIVIN',      rate: 2,  col: '#ff9d3c' }
   ];
 
+  /* Skins exclusifs : débloqués UNIQUEMENT en doublon d'un LÉGENDAIRE ou d'un DIVIN.
+     Chaque skin a une aura visuelle unique (aucune ne se ressemble) et un nom propre. */
+  const SKIN_RARITY = ['LÉGENDAIRE', 'DIVIN'];
+  const SKINS = {
+    vortex:  { name: 'VORTEX PRIMORDIAL', col: '#3effb0', fx: 'spirales d\'émeraude et rafales orbitales' },
+    eclipse: { name: 'ÉCLIPSE TOTALE',    col: '#ff4a3c', fx: 'couronne carmin et braises sombres' },
+    kojo:    { name: 'KOJO INFINI',       col: '#b06cff', fx: 'sphère du vide, orbes en ∞ et crépitement violet' }
+  };
+
   let accounts = {};
   let current = null;   // pseudo connecté, ou null
 
@@ -67,6 +78,9 @@ const PWA = (function () {
       if (!a.admin || typeof a.admin !== 'object') a.admin = { unlocked: false, on: false };
       a.admin.unlocked = !!a.admin.unlocked;
       a.admin.on = !!a.admin.unlocked && !!a.admin.on;
+      /* skins exclusifs (doublons légendaires/divins) — migration des vieux comptes */
+      if (!a.skins || typeof a.skins !== 'object') a.skins = {};
+      if (!a.skinEq || typeof a.skinEq !== 'object') a.skinEq = {};
     }
     current = lsGet(KEY_SES) || null;
     if (current && !accounts[current]) { current = null; lsSet(KEY_SES, ''); }
@@ -95,6 +109,7 @@ const PWA = (function () {
       accounts[pseudo] = {
         pin: hashPin(pin), coins: 0, chars: ['nova'],
         stats: { kills: 0, pulls: 0, wins: 0 }, admin: { unlocked: false, on: false },
+        skins: {}, skinEq: {},
         created: Date.now()
       };
       save();
@@ -189,7 +204,8 @@ const PWA = (function () {
     recordWin() { const a = me(); if (a) { a.stats.wins++; save(); } },
     recordKill() { const a = me(); if (a) { a.stats.kills++; save(); } },
 
-    /* une invocation : débit, tirage pondéré, doublon remboursé */
+    /* une invocation : débit, tirage pondéré, doublon remboursé,
+       et SKIN EXCLUSIF débloqué si le doublon est un LÉGENDAIRE ou un DIVIN */
     pull() {
       const a = me();
       if (!a) return { err: 'CONNECTE-TOI POUR INVOQUER !' };
@@ -202,6 +218,17 @@ const PWA = (function () {
       if (a.chars.indexOf(picked.id) !== -1) {
         a.coins += DUP_REFUND;
         res = { dup: true, id: picked.id, name: picked.name, rarity: picked.rarity, col: picked.col, refund: DUP_REFUND };
+        /* doublon légendaire/divin : déblocage du skin exclusif (une seule fois par perso) */
+        if (SKIN_RARITY.indexOf(picked.rarity) !== -1 && SKINS[picked.id]) {
+          res.skin = true;
+          if (!a.skins[picked.id]) {
+            a.skins[picked.id] = true;
+            a.skinEq[picked.id] = true;      // équipé automatiquement au déblocage
+            res.skinNew = true;
+            res.skinName = SKINS[picked.id].name;
+            res.skinCol = SKINS[picked.id].col;
+          }
+        }
       } else {
         a.chars.push(picked.id);
         res = { dup: false, id: picked.id, name: picked.name, rarity: picked.rarity, col: picked.col };
@@ -209,6 +236,21 @@ const PWA = (function () {
       a.stats.pulls++;
       save();
       return res;
+    },
+
+    /* ---------- skins exclusifs ---------- */
+    hasSkin(id) { const a = me(); return !!a && !!a.skins && !!a.skins[id]; },
+    skinOn(id) { const a = me(); return !!a && !!a.skins && !!a.skins[id] && !!a.skinEq[id]; },
+    skinInfo(id) { return SKINS[id] ? { name: SKINS[id].name, col: SKINS[id].col, fx: SKINS[id].fx } : null; },
+    skinRarities() { return SKIN_RARITY.slice(); },
+    /* activer / désactiver un skin débloqué (les skins restent liés aux doublons,
+       même en mode admin : l'admin donne les personnages, pas les skins) */
+    setSkin(id, on) {
+      const a = me();
+      if (!a || !a.skins || !a.skins[id]) return { err: 'SKIN NON DÉBLOQUÉ' };
+      a.skinEq[id] = !!on;
+      save();
+      return { ok: true, on: a.skinEq[id] };
     },
 
     pool() { return POOL.slice(); },
