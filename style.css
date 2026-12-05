@@ -200,3 +200,88 @@ input#joinCode:focus { border-color: var(--accent); }
 .gachaResult canvas { width: 64px; height: 64px; image-rendering: pixelated; }
 .gachaName { font-size: 12px; letter-spacing: 1px; }
 .gachaRarity { font-size: 8px; letter-spacing: 1px; }
+
+/* ---------- choix de l'appareil (PC / MOBILE) ---------- */
+#deviceSelect { z-index: 40; background: rgba(8, 10, 20, .92); }   /* au-dessus de la connexion (#auth : 30), fond opaque : aucun panneau ne transparaît */
+#devPc.sug, #devMobile.sug { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- boutons tactiles (mode MOBILE) ----------
+   Chaque bouton injecte le même code de touche que le clavier (js/touch.js) :
+   aucune logique de jeu n'est dupliquée, le combo de rythme lit les mêmes edges.
+   PORTRAIT : les groupes forment une barre EN DESSOUS du canvas — aucun bouton
+   ne masque l'action. PAYSAGE : les groupes se superposent aux coins du canvas. */
+#touchControls {
+  position: relative;               /* barre en flux, sous le canvas */
+  pointer-events: none;             /* seuls les boutons captent le doigt */
+  z-index: 10;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 12px 10px calc(14px + env(safe-area-inset-bottom));
+}
+.tcGroup { position: relative; pointer-events: none; }
+.tcGroup .tBtn, .tcTop .tBtn { pointer-events: auto; }
+.tBtn {
+  position: absolute;
+  pointer-events: auto; touch-action: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  user-select: none; -webkit-user-select: none;
+  font-family: inherit; color: var(--ink); cursor: pointer;
+  background: rgba(16, 19, 34, .62);
+  border: 3px solid rgba(62, 197, 255, .8);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.tBtn.on { background: rgba(62, 197, 255, .5); border-color: #fff; }
+/* croix directionnelle (coordonnées internes au groupe tcMove) */
+.tBtn.tcUp, .tBtn.tcLeft, .tBtn.tcDown, .tBtn.tcRight {
+  width: 52px; height: 52px; font-size: 15px;
+  border-color: rgba(138, 146, 184, .8);
+}
+.tBtn.tcUp    { left: 60px;  bottom: 62px; }
+.tBtn.tcLeft  { left: 0;     bottom: 6px; }
+.tBtn.tcDown  { left: 60px;  bottom: 0; }
+.tBtn.tcRight { left: 120px; bottom: 6px; }
+.tcMove { width: 176px; height: 120px; }
+/* attaques (coordonnées internes au groupe tcAct) */
+.tBtn.tcAtk {
+  left: 130px; bottom: 4px; width: 64px; height: 64px;
+  font-size: 12px; border-color: rgba(255, 91, 106, .85);
+}
+.tBtn.tcSp {
+  left: 64px; bottom: 28px; width: 56px; height: 56px;
+  font-size: 10px; border-color: rgba(255, 215, 110, .85); color: var(--gold);
+}
+.tBtn.tcDef {
+  left: 0; bottom: 0; width: 56px; height: 56px;
+  font-size: 10px; border-color: rgba(124, 255, 110, .8); color: #7cff6e;
+}
+.tcAct { width: 198px; height: 118px; }
+/* pause + son : coin haut de la barre (portrait), centre-bas (paysage) */
+.tBtn.tcSmall {
+  position: relative; width: 46px; height: 40px; font-size: 9px; padding: 0;
+  border-color: rgba(138, 146, 184, .8);
+}
+.tcTop { position: absolute; right: 12px; top: 0; display: flex; gap: 6px; pointer-events: none; }
+@media (orientation: landscape) {
+  #touchControls { position: absolute; inset: 4px; padding: 0; }
+  .tcMove { position: absolute; left: 6px; bottom: 6px; }
+  .tcAct  { position: absolute; right: 6px; bottom: 6px; }
+  .tcTop  {
+    position: absolute; left: 50%; bottom: 10px; top: auto; right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- layout mobile (choisi sur l'écran d'accueil) ---------- */
+body.mobile { padding: 4px; }
+body.mobile #wrap { width: 100vw; max-width: none; }
+body.mobile canvas#game { border-width: 3px; }
+body.mobile .overlay { inset: 3px; padding: 10px 8px; overflow-y: auto; }
+body.mobile .panel { max-height: 88vh; overflow-y: auto; min-width: 0; width: min(92vw, 430px); }
+body.mobile .btn { min-width: 0; width: 100%; max-width: 300px; }
+body.mobile .hint { max-width: 92vw; }
+/* téléphone en paysage : le canvas garde sa hauteur sous le bord de l'écran */
+@media (orientation: landscape) {
+  body.mobile #wrap { width: min(96vw, calc(74vh * 16 / 9)); }
+  body.mobile .panel { max-height: 92vh; }
+}
