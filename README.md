@@ -35,6 +35,26 @@ Ouvre simplement : **https://melenng33k.github.io/Parallel-Worlds/**
 **onde** (J) et un **laser** plein écran (K) · ORION une **flèche d'énergie** (J) ·
 **KOJO** un **orbe rouge explosif** (J) et un **orbe maudit violet** (K).
 
+## Mobile (boutons tactiles)
+
+Au premier lancement, le jeu demande **l'appareil** : `PC — CLAVIER` ou
+`MOBILE — BOUTONS TACTILES` (le choix est mémorisé, et le bouton `APPAREIL` du
+menu permet de le changer à tout moment).
+
+En mode mobile, des boutons apparaissent pendant le combat :
+
+- **Croix directionnelle** (à gauche) : déplacement ◀ ▶, saut ▲ (maintenu =
+  saut à hauteur variable), plongée ▼ — ces mêmes flèches servent aussi au
+  **combo de rythme** quand une spéciale est parée.
+- **Actions** (à droite) : `ATK` attaque rapide (J), `SPÉ` spéciale chargée (K),
+  `DEF` parade maintenue (L).
+- **Pause** et **Son** : mêmes effets que Échap et M (pause en solo).
+
+Disposition : en **portrait**, la barre de boutons passe sous le canvas (rien ne
+masque l'action) ; en **paysage**, les boutons se superposent, semi-transparents,
+aux coins de l'écran. Les boutons écrivent les mêmes codes de touches que le
+clavier dans le jeu : aucune règle de gameplay n'est dupliquée.
+
 ## Règles
 
 - 3 vies par joueur. Chaque coup inflige des dégâts en % : plus ton pourcentage est haut,
@@ -266,6 +286,12 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   pour désigner le gagnant de façon identique des deux côtés. L'annonce du duel
   (`duel`) est envoyée **en privé** aux deux protagonistes (`sendTo`) et un simple avis
   public (`dueln`) prévient les spectateurs.
+- **Version mobile** : écran de choix de l'appareil au démarrage (PC ou MOBILE, mémorisé
+  via `pw_device_v1`, bouton `APPAREIL` du menu pour changer) ; en mode mobile, boutons
+  tactiles (`js/touch.js`) qui injectent les mêmes codes de touches que le clavier —
+  croix directionnelle + ATK (J) / SPÉ (K) / DEF (L) + pause et son — affichés en barre
+  sous le canvas en portrait et superposés aux coins en paysage ; le combo de rythme se
+  joue avec les mêmes flèches tactiles.
 - Multijoueur : WebRTC P2P avec signalisation PeerJS (serveur public gratuit) ;
   les échanges de jeu transitent en direct entre les navigateurs.
 - Déploiement : GitHub Pages sert la branche `main` directement (dossier racine), sans build —
