@@ -63,6 +63,11 @@ const TouchUI = (() => {
         e.preventDefault();
         Sfx.ensure();                 // débloque l'audio au premier contact tactile
         Haptics.tap();                // petit retour physique à chaque bouton
+        /* capture explicite du pointeur : si le pouce dérive de quelques
+           pixels hors du bouton pendant l'appui, le bouton reste pressé
+           (sinon certains navigateurs émettent pointerleave et lâchent la
+           touche en plein déplacement). Try/catch : jamais bloquant. */
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
         b.classList.add('on');
         if (hold) game.keys[k] = true;
         game.edges[k] = true;         // consommé au prochain pas de simulation
