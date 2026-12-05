@@ -1082,6 +1082,10 @@ class Game {
       base *= 0.22;
       growth *= 0.22;
       def.guard -= 12;
+      if (typeof Haptics !== 'undefined') {          // vibrations (mode MOBILE)
+        if (def.pid === this.me) Haptics.block();    // je pare un coup
+        else if (att && att.pid === this.me) Haptics.tap();  // mon coup est paré
+      }
     }
     if (hit.curse && !blocked) {
       // malédiction de KOJO : la jauge grimpe à 400 % pendant 3 s. Les dégâts
@@ -1120,6 +1124,10 @@ class Game {
       def.onGround = false;
       def.hurtFlash = 8;
       Sfx.hit(hit.big);
+      if (typeof Haptics !== 'undefined') {          // vibrations (mode MOBILE)
+        if (def.pid === this.me) Haptics.hurt(hit.big);      // je suis touché
+        else if (att && att.pid === this.me) Haptics.tap();  // je touche (solo)
+      }
       this.addFx({ kind: 'dmg', x: def.x, y: def.y - 24, txt: '+' + dmg + '%', life: 34, t: 0 });   // dégâts flottants
       if (this.mode === 'solo') this.hitstop = Math.min(HITSTOP_MAX, Math.max(this.hitstop, hit.big ? 5 : 2));
       this.shake = Math.max(this.shake, hit.big ? 8 : 3);
@@ -1173,6 +1181,10 @@ class Game {
     if (this.mode === 'online') this.net.send({ t: 'ko', i: f.pid, x: ex, y: ey, hb: f.lastHitBy });
     // kill attribué : dernier agresseur = joueur local → 1 pièce (via main.js)
     if (f.pid !== this.me && f.lastHitBy === this.me && this.onKill) this.onKill(f);
+    if (typeof Haptics !== 'undefined') {              // vibrations (mode MOBILE)
+      if (f.pid === this.me) Haptics.death();          // je suis éliminé
+      else if (f.lastHitBy === this.me) Haptics.kill(); // KO infligé par moi
+    }
     this.checkMatchEnd();
   }
 
@@ -1237,6 +1249,9 @@ class Game {
       zoom: 1                    // travelling de zoom sur les deux duellistes
     };
     att.lastHitId = att.attackId;   // la spéciale gelée ne re-touchera pas
+    if (typeof Haptics !== 'undefined' && (att.pid === this.me || def.pid === this.me)) {
+      Haptics.alert();                // le combo de rythme commence : petit signal
+    }
     att.facing = def.x >= att.x ? 1 : -1;   // les duellistes se font face pour le cinématique
     def.facing = att.x >= def.x ? 1 : -1;
     att._poseT = 0; def._poseT = 0;
@@ -1363,6 +1378,9 @@ class Game {
       best.me.h0 = t;
       d.combo = (d.combo || 0) + 1;
       Sfx.duelHit(best.me.q === 2, d.combo);   // la note monte avec l'enchaînement
+      if (typeof Haptics !== 'undefined') {    // vibrations (mode MOBILE)
+        if (best.me.q === 2) Haptics.perfect(); else Haptics.hit();
+      }
       this.duelJudge(best.me.q === 2 ? 'PARFAIT !' : 'BIEN !', best.me.q === 2 ? '#ffd76e' : '#8fd0ff');
       d.rings = d.rings || [];
       d.rings.push({ x: duelTargets()[lane].x, y: duelTargets()[lane].y, rad: best.me.q === 2 ? 26 : 14, col: '#ffd76e', life: 0.45, maxLife: 0.45 });
@@ -1377,6 +1395,7 @@ class Game {
       d.combo = 0;
       d.err.me++;
       Sfx.duelMiss();
+      if (typeof Haptics !== 'undefined') Haptics.miss();   // erreur : buzz d'avertissement
       this.duelJudge('ERREUR', '#ff6e6e');
       this.duelFail(this.mf(), (d.att === this.mf()) ? d.def : d.att);     // recul + 20 % + onde ROUGE
     }
@@ -1571,6 +1590,9 @@ class Game {
     const involved = this.mode === 'solo' || d.att === me || d.def === me;
     const localWon = defWins ? d.def === me : d.att === me;
     if (involved) { if (localWon) Sfx.duelWin(); else Sfx.duelLose(); }
+    if (involved && typeof Haptics !== 'undefined') {    // vibrations (mode MOBILE)
+      if (localWon) Haptics.kill(); else Haptics.miss(); // combo remporté ou perdu
+    }
     d.phase = 'result';
     d.resultT = 100;
   }
@@ -1731,6 +1753,7 @@ class Game {
           const hb = (m.hb !== undefined) ? (m.hb | 0) : f.lastHitBy;
           f.lastHitBy = hb;   // notre copie locale reste cohérente pour la suite
           if (f.pid !== this.me && hb === this.me && this.onKill) this.onKill(f);
+          if (typeof Haptics !== 'undefined' && hb === this.me) Haptics.kill();   // KO infligé en ligne
         }
         const ex = Math.max(10, Math.min(VIEW_W - 10, (m.x !== undefined) ? m.x : (f ? f.x : VIEW_W / 2)));
         const ey = Math.max(10, Math.min(VIEW_H - 10, (m.y !== undefined) ? m.y : (f ? f.y : 100)));
@@ -1776,6 +1799,9 @@ class Game {
     if (this.over) return;
     this.over = true;
     if (this.onGameOver) this.onGameOver(result);
+    if (typeof Haptics !== 'undefined') {              // vibrations (mode MOBILE)
+      if (result === 'win') Haptics.win(); else Haptics.lose();
+    }
   }
 
   render(alpha) {
