@@ -46,6 +46,39 @@ window.addEventListener('keyup', (e) => { game.keys[e.code] = false; });
 window.addEventListener('blur', () => { game.keys = {}; game.edges = {}; });
 window.addEventListener('beforeunload', () => { if (game.net) game.net.send({ t: 'bye' }); });
 
+/* ---------- appareil : PC (clavier) ou MOBILE (boutons tactiles) ----------
+   Demandé au démarrage, AVANT le menu ; le choix est mémorisé (localStorage)
+   et peut être changé à tout moment via le bouton du menu principal.
+   Le mode mobile superpose des boutons au canvas pendant le combat : ils
+   injectent les mêmes codes de touches que le clavier (voir js/touch.js). */
+let isMobile = false;
+function applyDevice(mode) {
+  isMobile = mode === 'mobile';
+  document.body.classList.toggle('mobile', isMobile);
+  TouchUI.setVisible(false);   // la boucle l'affiche uniquement pendant un combat
+  $('btnDevice').textContent = 'APPAREIL : ' + (isMobile ? 'MOBILE' : 'PC');
+}
+function chooseDevice(mode, save) {
+  Sfx.ensure();
+  applyDevice(mode);
+  if (save) { try { localStorage.setItem('pw_device_v1', mode); } catch (e) {} }
+  showOverlay('deviceSelect', false);
+  showOverlay('menu', true);
+}
+$('devPc').onclick = () => chooseDevice('pc', true);
+$('devMobile').onclick = () => chooseDevice('mobile', true);
+$('btnDevice').onclick = () => { Sfx.ensure(); Sfx.select(); showOverlay('deviceSelect', true); };
+let _dev = null;
+try { _dev = localStorage.getItem('pw_device_v1'); } catch (e) {}
+if (_dev === 'pc' || _dev === 'mobile') chooseDevice(_dev, false);   // choix mémorisé : menu direct
+else {   // suggestion : sur écran tactile, le mode MOBILE est conseillé
+  const tactile = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  if (tactile) {
+    $('devMobile').classList.add('sug');
+    $('devHint').textContent = 'Appareil tactile détecté : le mode MOBILE est conseillé.';
+  }
+}
+
 /* ---------- musiques : fond sonore (menu + combat) et musique du duel ---------- */
 Music.load().then(() => {
   if (Music.duelBuf) game.duelMusic = { buf: Music.duelBuf };   // horloge audio du combo de rythme
@@ -171,6 +204,24 @@ $('btnBack3').onclick = () => showPanel('mainPanel');
 /* ---------- pause ---------- */
 $('btnResume').onclick = () => { game.paused = false; showOverlay('pause', false); };
 $('btnQuit').onclick = () => quitToMenu();
+
+/* pause et son tactiles (mode MOBILE) — mêmes effets que Échap et M */
+$('tcPause').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  Sfx.ensure();
+  if (game.mode === 'solo' && game.playing && !game.over) {
+    game.paused = !game.paused;
+    showOverlay('pause', game.paused);
+  }
+});
+$('tcSound').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  Sfx.ensure();
+  Sfx.muted = !Sfx.muted;
+  Music.setMuted(Sfx.muted);   // coupe aussi la musique de fond et du duel
+  game.addMsg(Sfx.muted ? 'SON : OFF' : 'SON : ON');
+  $('tcSound').textContent = Sfx.muted ? 'MUET' : 'SON';
+});
 
 /* ---------- fin de partie ---------- */
 $('btnRematch').onclick = () => {
@@ -647,6 +698,8 @@ function loop(now) {
     steps++;
   }
   const alpha = Math.max(0, Math.min(1, acc / STEP));
+  // boutons tactiles visibles uniquement en combat mobile (menu, pause et fin cachés)
+  TouchUI.setVisible(isMobile && game.mode !== 'menu' && game.playing && !game.over);
   if (game.mode === 'menu') game.renderMenuScene(alpha);
   else game.render(alpha);
 }
