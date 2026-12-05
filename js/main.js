@@ -61,6 +61,7 @@ function applyDevice(mode) {
 function chooseDevice(mode, save) {
   Sfx.ensure();
   applyDevice(mode);
+  if (mode === 'mobile' && typeof Haptics !== 'undefined') Haptics.tap();   // petite confirmation sur le téléphone
   if (save) { try { localStorage.setItem('pw_device_v1', mode); } catch (e) {} }
   showOverlay('deviceSelect', false);
   showOverlay('menu', true);
@@ -209,6 +210,7 @@ $('btnQuit').onclick = () => quitToMenu();
 $('tcPause').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   Sfx.ensure();
+  if (typeof Haptics !== 'undefined') Haptics.tap();
   if (game.mode === 'solo' && game.playing && !game.over) {
     game.paused = !game.paused;
     showOverlay('pause', game.paused);
@@ -217,6 +219,7 @@ $('tcPause').addEventListener('pointerdown', (e) => {
 $('tcSound').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   Sfx.ensure();
+  if (typeof Haptics !== 'undefined') Haptics.tap();
   Sfx.muted = !Sfx.muted;
   Music.setMuted(Sfx.muted);   // coupe aussi la musique de fond et du duel
   game.addMsg(Sfx.muted ? 'SON : OFF' : 'SON : ON');
