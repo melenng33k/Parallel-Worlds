@@ -38,8 +38,9 @@ const LASER_HOT = 6, LASER_LIFE = 16;   // cadres où le laser frappe / durée v
 // ----- Orbes de KOJO, le dieu déchu -----
 // J : orbe rouge qui EXPLOSE en zone et propulse tout ce qu'il touche (recul
 //     radial renforcé, le souffle frappe tous les ennemis dans le rayon).
-// K : orbe violet maudit — la victime passe à 400 % pendant 3 s (n'importe quel
-//     coup l'envoie voler), puis retrouve ses dégâts réels d'avant-coup.
+// K : orbe violet maudit — la victime passe à 400 % pendant 3 s SANS être
+//     propulsée (aucun coup n'envoie « en orbite », elle encaisse sur place),
+//     puis retrouve ses dégâts réels d'avant-coup.
 const ORB_SPEED = 3.0, ORB_DIST = 88, ORB_DMG = 7, ORB_BASE = 4.1, ORB_GROWTH = 0.032, ORB_RAD = 27;
 const CURSE_SPEED = 2.6, CURSE_DIST = 116, CURSE_DMG = 5, CURSE_MS = 180, CURSE_PCT = 400;
 
@@ -1119,9 +1120,14 @@ class Game {
       def.state = 'hurt';
       def.stateT = 0;
       def.hitstun = Math.min(26, 9 + Math.round(dmg * 1.1));
-      def.vx = hit.dir * kb;
-      def.vy = -kb * 0.62;
-      def.onGround = false;
+      // KOJO — malédiction : l'orbe maudit lui-même et tous les coups reçus pendant
+      // les 3 s à 400 % n'entraînent AUCUNE propulsion — la victime encaisse sur
+      // place (plus de projection « en orbite », les dégâts restent la punition).
+      if (def.curseT <= 0) {
+        def.vx = hit.dir * kb;
+        def.vy = -kb * 0.62;
+        def.onGround = false;
+      }
       def.hurtFlash = 8;
       Sfx.hit(hit.big);
       if (typeof Haptics !== 'undefined') {          // vibrations (mode MOBILE)
@@ -1597,24 +1603,19 @@ class Game {
     d.resultT = 100;
   }
 
-  // fin du combo : PLUS DE ONE SHOT — le perdant encaisse 100 % (projection
-  // violente, mais pas d'élimination directe : s'il sort de l'arène ensuite,
-  // le KO est crédité au vainqueur du combo).
+  // fin du combo : PLUS DE ONE SHOT — le perdant encaisse 100 % SANS projection :
+  // il encaisse sur place (flash, son, dégâts flottants et secousse conservés pour
+  // le feedback). S'il sort de l'arène ensuite, le KO est crédité au vainqueur.
   applyDuelEnd(winnerRole, att, def) {
     const loser = winnerRole === 'atk' ? def : att;
     const winner = winnerRole === 'atk' ? att : def;
     winner.lastHitId = winner.attackId;
     loser.lastHitBy = winner.pid;   // le vainqueur du combo crédité si le perdant sort
-    const away = (loser.x >= winner.x) ? 1 : -1;
     if (winner === this.mf() || this.mode === 'solo') { winner.state = 'idle'; winner.stateT = 0; winner._poseT = 0; }
     if (loser === this.mf() || this.mode === 'solo') {
       loser.damage = Math.min(999, loser.damage + 100);
       loser.state = 'hurt'; loser.stateT = 0; loser._poseT = 0;
       loser.hitstun = 26;
-      const kb = Math.min(13, 6.5 + loser.damage * 0.05);
-      loser.vx = away * kb;
-      loser.vy = -kb * 0.62;
-      loser.onGround = false;
       loser.hurtFlash = 8;
       this.addFx({ kind: 'burst', x: Math.round(loser.x), y: Math.round(loser.y - 9), c: '#ffd76e', rad: 30, life: 16, t: 0 });
       this.addFx({ kind: 'dmg', x: Math.round(loser.x), y: Math.round(loser.y - 28), txt: '+100 %', life: 40, t: 0 });
