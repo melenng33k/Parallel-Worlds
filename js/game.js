@@ -1464,7 +1464,14 @@ class Game {
       if (r0.life <= 0) rings.splice(i, 1);
     }
     // duellistes : poses animées pendant le gel du monde (les ondes de choc
-    // posent les attaques et les grimaces) + pas précédent à jour (interpolation)
+    // posent les attaques et les grimaces) + pas précédent à jour (interpolation).
+    // hurtFlash et invuln décroissent ICI : Fighter.update() n'est pas appelé
+    // pendant le combo — sans ça, la « frame blanche » d'impact reste collée
+    // au sprite jusqu'à la fin du combo (bug du PARFAIT bloqué tout en blanc).
+    for (const f of this.fighters) {
+      if (f.hurtFlash > 0) f.hurtFlash--;
+      if (f.invuln > 0) f.invuln--;
+    }
     const att = d.att, def = d.def;
     if (att.state !== 'ko') {
       att.px = att.x; att.py = att.y; att.stateT++;
