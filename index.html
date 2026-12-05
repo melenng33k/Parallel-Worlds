@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="description" content="Parallel Worlds — platform-fighter 2D pixel art jouable en ligne, salon jusqu'à 4 combattants.">
 <title>Parallel Worlds — Platform Fighter Pixel Art</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a1c2c'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%233ec5ff'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23ffd76e'/%3E%3C/svg%3E">
@@ -15,7 +15,28 @@
 <div id="wrap">
   <canvas id="game" width="480" height="270"></canvas>
 
-  <div id="menu" class="overlay">
+  <div id="touchControls" class="hidden">
+    <!-- boutons tactiles (mode MOBILE) : injectent les mêmes codes de touches
+         que le clavier dans game.keys / game.edges (voir js/touch.js).
+         Portrait : barre sous le canvas — paysage : superposés aux coins. -->
+    <div class="tcGroup tcMove">
+      <button class="tBtn tcUp" data-k="ArrowUp" data-hold="1">&#9650;</button>
+      <button class="tBtn tcLeft" data-k="ArrowLeft">&#9664;</button>
+      <button class="tBtn tcDown" data-k="ArrowDown">&#9660;</button>
+      <button class="tBtn tcRight" data-k="ArrowRight">&#9654;</button>
+    </div>
+    <div class="tcGroup tcAct">
+      <button class="tBtn tcDef" data-k="KeyL" data-hold="1">DEF</button>
+      <button class="tBtn tcSp" data-k="KeyK">SPÉ</button>
+      <button class="tBtn tcAtk" data-k="KeyJ">ATK</button>
+    </div>
+    <div class="tcTop">
+      <button id="tcPause" class="tBtn tcSmall">II</button>
+      <button id="tcSound" class="tBtn tcSmall">SON</button>
+    </div>
+  </div>
+
+  <div id="menu" class="overlay hidden">
     <div class="title">PARALLEL<span>WORLDS</span></div>
     <div class="subtitle">Platform-fighter 2D en pixel art — 9 personnages à collectionner, 2 à 4 combattants, sors de l'arène pour KO</div>
 
@@ -32,6 +53,7 @@
       <button id="btnGacha" class="btn">GACHA — INVOQUER (10 PIÈCES)</button>
       <button id="btnInv" class="btn">INVENTAIRE</button>
       <button id="btnControls" class="btn small">COMMANDES</button>
+      <button id="btnDevice" class="btn small">APPAREIL : PC</button>
       <div class="themeRow">
         <button id="themePrev" class="btn tiny">&#9664;</button>
         <div id="themeLabel">MONDE LUMINEUX</div>
@@ -134,7 +156,7 @@
         <tr><td>Attaque rapide</td><td>J (PRISME/VORTEX/ÉCLIPSE : onde à distance — ORION : flèche d'énergie — KOJO : orbe rouge explosif)</td></tr>
         <tr><td>Attaque spéciale (chargée)</td><td>K (PRISME/VORTEX/ÉCLIPSE : laser plein écran — KOJO : orbe maudit, la victime passe à 400 % pendant 3 s !)</td></tr>
         <tr><td>Parade (protège toutes les directions)</td><td>L (maintenir)</td></tr>
-        <tr><td>Combo de rythme (spéciale bloquée)</td><td>Flèches / ZQSD au rythme</td></tr>
+        <tr><td>Combo de rythme (spéciale bloquée)</td><td>Flèches / ZQSD au rythme — sur mobile : les 4 boutons directionnels tactiles</td></tr>
         <tr><td>Pause (solo)</td><td>Échap</td></tr>
         <tr><td>Son on/off</td><td>M</td></tr>
       </table>
@@ -182,6 +204,16 @@
       <button id="btnMenu3" class="btn small">MENU</button>
     </div>
   </div>
+
+  <div id="deviceSelect" class="overlay">
+    <div class="panel authPanel">
+      <div class="panelTitle">CHOISIS TON APPAREIL</div>
+      <div class="label">Le mode change les commandes : clavier ou boutons tactiles à l'écran. Tu pourras changer à tout moment depuis le menu.</div>
+      <button id="devPc" class="btn">PC — CLAVIER (FLÈCHES / ZQSD)</button>
+      <button id="devMobile" class="btn">MOBILE — BOUTONS TACTILES</button>
+      <div id="devHint" class="status"></div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -192,6 +224,7 @@
 <script src="js/game.js"></script>
 <script src="js/music.js"></script>
 <script src="js/account.js"></script>
+<script src="js/touch.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
