@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206a">
+<link rel="stylesheet" href="style.css?v=20261206e">
 </head>
 <body>
 <div id="wrap">
@@ -38,7 +38,7 @@
 
   <div id="menu" class="overlay hidden">
     <div class="title">PARALLEL<span>WORLDS</span></div>
-    <div class="subtitle">Platform-fighter 2D en pixel art — 9 personnages à collectionner, 2 à 4 combattants, sors de l'arène pour KO</div>
+    <div class="subtitle">Pixel art · 9 personnages · 2-4 joueurs · sors de l'arène = KO</div>
 
     <div class="panel" id="mainPanel">
       <div id="accountBar" class="accountBar">
@@ -46,11 +46,11 @@
         <span id="accCoins">0 PIÈCES</span>
         <span id="accAdmin" class="adminBadge hidden">MODE ADMIN</span>
         <button id="btnAdmin" class="btn tiny">ADMIN</button>
-        <button id="btnLogout" class="btn tiny">DÉCONNEXION</button>
+        <button id="btnLogout" class="btn tiny">DÉCO</button>
       </div>
-      <button id="btnSolo" class="btn">SOLO — CHOISIR SES ADVERSAIRES</button>
-      <button id="btnOnline" class="btn">COMBAT EN LIGNE (2-4 JOUEURS)</button>
-      <button id="btnGacha" class="btn">GACHA — INVOQUER (10 PIÈCES)</button>
+      <button id="btnSolo" class="btn">SOLO</button>
+      <button id="btnOnline" class="btn">EN LIGNE</button>
+      <button id="btnGacha" class="btn">GACHA</button>
       <button id="btnInv" class="btn">INVENTAIRE</button>
       <button id="btnControls" class="btn small">COMMANDES</button>
       <button id="btnDevice" class="btn small">APPAREIL : PC</button>
@@ -59,12 +59,12 @@
         <div id="themeLabel">MONDE LUMINEUX</div>
         <button id="themeNext" class="btn tiny">&#9655;</button>
       </div>
-      <div class="hint">9 personnages à collectionner ! Tu commences avec NOVA : chaque KO rapporte 1 pièce, et 10 pièces = 1 invocation à la GACHA (TITAN 27 %, PRISME 23 %, VOLT 17 %, ORION 13 %, GAÏA 9 %, VORTEX 6 %, ÉCLIPSE 3 %, KOJO 2 % — les deux divins, KOJO le plus rare !). Doublon = 8 pièces rendues. La spéciale (K) charge ~0,6 s : non bloquée, elle élimine instantanément ! Bloquée, un combo de rythme de 10 s départage les joueurs. La parade (L) protège toutes les directions.</div>
+      <div class="hint">1 KO = 1 pièce · 10 pièces = invocation · doublon = 8 pièces OU 5 % de chance de SKIN (MALÉFIQUE / CÉLESTE / NOËL) — les skins changent aussi les effets d'attaque !</div>
     </div>
 
     <div class="panel hidden" id="onlinePanel">
-      <div class="panelTitle">COMBAT EN LIGNE</div>
-      <button id="btnHost" class="btn">CRÉER UN SALON (JUSQU'À 4)</button>
+      <div class="panelTitle">EN LIGNE</div>
+      <button id="btnHost" class="btn">CRÉER UN SALON</button>
       <div class="or">— ou —</div>
       <input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
       <button id="btnJoin" class="btn">REJOINDRE</button>
@@ -73,77 +73,76 @@
     </div>
 
     <div class="panel hidden" id="soloPanel">
-      <div class="panelTitle">SOLO — PRÉPARATION DU COMBAT</div>
+      <div class="panelTitle">SOLO</div>
       <div class="themeRow">
         <button id="aiPrev" class="btn tiny">&#9664;</button>
-        <div id="aiLabel">ADVERSAIRES IA : 1</div>
+        <div id="aiLabel">IA : 1</div>
         <button id="aiNext" class="btn tiny">&#9655;</button>
       </div>
-      <div class="label">TON PERSONNAGE</div>
+      <div class="label">PERSO</div>
       <div id="soloChars" class="charGrid"></div>
       <div class="themeRow">
         <button id="themePrev2" class="btn tiny">&#9664;</button>
         <div id="themeLabel2">MONDE LUMINEUX</div>
         <button id="themeNext2" class="btn tiny">&#9655;</button>
       </div>
-      <div class="hint">Les IA reçoivent des personnages parmi TON inventaire : elles grandissent avec ta collection ! Chaque joueur a sa couleur : bleu, rouge, vert ou or.</div>
-      <button id="btnStartSolo" class="btn">LANCER LE COMBAT</button>
+      <div class="hint">Les IA jouent avec tes personnages.</div>
+      <button id="btnStartSolo" class="btn">JOUER</button>
       <button id="btnBack3" class="btn small">RETOUR</button>
     </div>
 
     <div class="panel hidden" id="lobbyNetPanel">
-      <div class="panelTitle">SALON — COMBAT EN LIGNE</div>
-      <div class="label">CODE DE LA PARTIE — partage-le à tes amis !</div>
+      <div class="panelTitle">SALON</div>
+      <div class="label">CODE — partage-le !</div>
       <div class="codeRow">
         <div id="roomCode2" class="code">·····</div>
         <button id="btnCopy2" class="btn tiny">COPIER</button>
       </div>
       <div id="netSlots" class="slots"></div>
-      <div class="label">TON PERSONNAGE</div>
+      <div class="label">PERSO</div>
       <div id="netChars" class="charGrid"></div>
-      <button id="btnLaunch" class="btn hidden">LANCER LE COMBAT (2 JOUEURS MIN.)</button>
+      <button id="btnLaunch" class="btn hidden">LANCER</button>
       <div id="lobbyStatus" class="status"></div>
-      <button id="btnBack4" class="btn small">QUITTER LE SALON</button>
+      <button id="btnBack4" class="btn small">QUITTER</button>
     </div>
 
     <div class="panel hidden" id="gachaPanel">
-      <div class="panelTitle">GACHA — INVOCATION STELLAIRE</div>
-      <div id="gachaCoins" class="coinLine">PIÈCES : 0</div>
+      <div class="panelTitle">GACHA</div>
+      <div id="gachaCoins" class="coinLine">0 PIÈCES</div>
       <div id="gachaResult" class="gachaResult hidden">
         <canvas id="gachaCv" width="64" height="64"></canvas>
         <div id="gachaName" class="gachaName">NOVA</div>
         <div id="gachaRarity" class="gachaRarity">COMMUN</div>
         <div id="gachaNote" class="status"></div>
       </div>
-      <button id="btnPull" class="btn">INVOQUER — 10 PIÈCES</button>
-      <div class="label">1 KO = 1 pièce · doublon = 8 pièces rendues</div>
-      <div class="label">TAUX D'INVOCATION :</div>
+      <button id="btnPull" class="btn">INVOQUER (10)</button>
+      <div class="label">1 KO = 1 pièce · doublon = 8 pièces ou 5 % de SKIN !</div>
+      <div class="label">TAUX :</div>
       <div id="gachaRates" class="rateGrid"></div>
       <button id="btnBack5" class="btn small">RETOUR</button>
     </div>
 
     <div class="panel hidden" id="invPanel">
       <div class="panelTitle">INVENTAIRE</div>
-      <div id="invCoins" class="coinLine">PIÈCES : 0</div>
-      <div id="invStats" class="label">KO : 0 · Invocations : 0 · Victoires : 0</div>
+      <div id="invCoins" class="coinLine">0 PIÈCES</div>
+      <div id="invStats" class="label">KO 0 · INVOC. 0 · VICT. 0</div>
       <div id="invGrid" class="charGrid"></div>
-      <div class="hint">Les personnages verrouillés t'attendent dans la GACHA ! Ta collection sauvegardée avec ton compte sur cet appareil.</div>
+      <div class="hint">3 skins par perso (MALÉFIQUE / CÉLESTE / NOËL) · doublon gacha : 5 % de skin · NOVA : 15, 30 et 60 KO · sauvegarde sur cet appareil.</div>
       <button id="btnBack6" class="btn small">RETOUR</button>
     </div>
 
     <div class="panel hidden" id="adminPanel">
       <div class="panelTitle">MODE ADMIN</div>
       <div id="adminLocked">
-        <div class="label">Entre le code administrateur : tous les personnages du jeu seront débloqués.</div>
+        <div class="label">Code admin : débloque les 9 personnages.</div>
         <input id="adminCode" type="password" inputmode="numeric" maxlength="4" placeholder="CODE ADMIN" autocomplete="off" spellcheck="false">
         <div id="adminErr" class="status"></div>
-        <button id="btnAdminUnlock" class="btn">VALIDER LE CODE</button>
+        <button id="btnAdminUnlock" class="btn">VALIDER</button>
       </div>
       <div id="adminUnlocked" class="hidden">
-        <div id="adminState" class="label">MODE ADMIN : ACTIVÉ</div>
-        <button id="btnAdminToggle" class="btn">DÉSACTIVER LE MODE ADMIN</button>
+        <div id="adminState" class="label">ADMIN : ON — 9 personnages débloqués.</div>
+        <button id="btnAdminToggle" class="btn">DÉSACTIVER</button>
       </div>
-      <div class="hint">Mode admin actif = les 9 personnages (NOVA, TITAN, PRISME, VOLT, ORION, GAÏA, VORTEX, ÉCLIPSE, KOJO) sont sélectionnables partout : solo, en ligne et inventaire. Pièces et gacha restent inchangés. Le code n'est demandé qu'une seule fois : après, tu actives ou désactives librement.</div>
       <button id="btnBack7" class="btn small">RETOUR</button>
     </div>
 
@@ -151,32 +150,32 @@
       <div class="panelTitle">COMMANDES</div>
       <table class="controls">
         <tr><td>Déplacement</td><td>&#8592; &#8594; &nbsp;/&nbsp; Q D / A D</td></tr>
-        <tr><td>Saut + double saut</td><td>&#8593; / Z / W / Espace</td></tr>
-        <tr><td>Plongée / descendre</td><td>&#8595; / S</td></tr>
-        <tr><td>Attaque rapide</td><td>J (PRISME/VORTEX/ÉCLIPSE : onde à distance — ORION : flèche d'énergie — KOJO : orbe rouge explosif)</td></tr>
-        <tr><td>Attaque spéciale (chargée)</td><td>K (PRISME/VORTEX/ÉCLIPSE : laser plein écran — KOJO : orbe maudit, la victime passe à 400 % pendant 3 s !)</td></tr>
-        <tr><td>Parade (protège toutes les directions)</td><td>L (maintenir)</td></tr>
-        <tr><td>Combo de rythme (spéciale bloquée)</td><td>Flèches / ZQSD au rythme — sur mobile : les 4 boutons directionnels tactiles</td></tr>
-        <tr><td>Pause (solo)</td><td>Échap</td></tr>
-        <tr><td>Son on/off</td><td>M</td></tr>
+        <tr><td>Saut ×2</td><td>&#8593; / Z / W / Espace</td></tr>
+        <tr><td>Descendre</td><td>&#8595; / S</td></tr>
+        <tr><td>Attaque</td><td>J</td></tr>
+        <tr><td>Spéciale</td><td>K (chargée)</td></tr>
+        <tr><td>Parade</td><td>L (maintenir)</td></tr>
+        <tr><td>Combo rythmé</td><td>flèches au rythme (mobile : croix)</td></tr>
+        <tr><td>Pause</td><td>Échap</td></tr>
+        <tr><td>Son</td><td>M</td></tr>
       </table>
-      <div class="hint">3 vies chacun. Les dégâts en % augmentent le recul : plus tu es abîmé, plus tu voles loin. Sors de l'arène = KO ! Une spéciale non parée élimine directement — même le laser : SAUTE par-dessus ! L'orbe maudit de KOJO te fige à 400 % pendant 3 s : PARADE (L) ou saute pour l'esquiver — pendant la malédiction, plus aucun coup ne te propulse : tu encaisses sur place. Parée, le temps s'arrête et un combo de rythme 10 s décide tout : le moins d'erreurs gagne. Le duel n'est affiché qu'aux deux joueurs concernés ; les autres voient « duel en cours » et continuent de jouer.</div>
+      <div class="hint">3 vies · plus tes dégâts (%) sont hauts, plus tu voles loin · hors arène = KO · spéciale non bloquée = KO instantané : saute ou pare (L) !</div>
       <button id="btnBack2" class="btn small">RETOUR</button>
     </div>
 
-    <div class="footer">Pixel art procédural — Musiques : Pink Sound (Pixabay) — Multijoueur P2P (WebRTC / PeerJS) — Propulsé par GitHub Pages</div>
+    <div class="footer">Pixel art · Musique : Pink Sound (Pixabay) · P2P WebRTC · GitHub Pages</div>
   </div>
 
   <div id="auth" class="overlay hidden">
     <div class="panel authPanel">
       <div id="authTitle" class="panelTitle">CONNEXION</div>
-      <div class="label">Compte sauvegardé sur cet appareil. Commence avec NOVA, gagne 1 pièce par KO et invoque de nouveaux personnages à la gacha !</div>
+      <div class="label">Compte sauvegardé sur cet appareil.</div>
       <div class="authTabs">
         <button id="tabLogin" class="btn tiny on">SE CONNECTER</button>
-        <button id="tabCreate" class="btn tiny">CRÉER UN COMPTE</button>
+        <button id="tabCreate" class="btn tiny">CRÉER</button>
       </div>
       <input id="authPseudo" maxlength="12" placeholder="PSEUDO" autocomplete="off" spellcheck="false">
-      <input id="authPin" type="password" inputmode="numeric" maxlength="4" placeholder="CODE À 4 CHIFFRES">
+      <input id="authPin" type="password" inputmode="numeric" maxlength="4" placeholder="CODE 4 CHIFFRES">
       <div id="authErr" class="status"></div>
       <button id="btnAuthGo" class="btn">SE CONNECTER</button>
     </div>
@@ -186,7 +185,7 @@
     <div class="panel">
       <div class="panelTitle">PAUSE</div>
       <button id="btnResume" class="btn">REPRENDRE</button>
-      <button id="btnQuit" class="btn small">QUITTER (MENU)</button>
+      <button id="btnQuit" class="btn small">QUITTER</button>
     </div>
   </div>
 
@@ -200,17 +199,17 @@
 
   <div id="netlost" class="overlay hidden">
     <div class="panel">
-      <div class="big lose">ADVERSAIRE DÉCONNECTÉ</div>
+      <div class="big lose">DÉCONNECTÉ !</div>
       <button id="btnMenu3" class="btn small">MENU</button>
     </div>
   </div>
 
   <div id="deviceSelect" class="overlay">
     <div class="panel authPanel">
-      <div class="panelTitle">CHOISIS TON APPAREIL</div>
-      <div class="label">Le mode change les commandes : clavier ou boutons tactiles à l'écran. Tu pourras changer à tout moment depuis le menu.</div>
-      <button id="devPc" class="btn">PC — CLAVIER (FLÈCHES / ZQSD)</button>
-      <button id="devMobile" class="btn">MOBILE — BOUTONS TACTILES</button>
+      <div class="panelTitle">TON APPAREIL</div>
+      <div class="label">Clavier ou boutons à l'écran ? Changer est possible à tout moment.</div>
+      <button id="devPc" class="btn">PC — CLAVIER</button>
+      <button id="devMobile" class="btn">MOBILE — TACTILE</button>
       <div id="devHint" class="status"></div>
     </div>
   </div>
@@ -218,13 +217,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === 'undefined') { document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>'); }</script>
-<script src="js/art.js?v=20261206a"></script>
-<script src="js/kojo.js?v=20261206a"></script>
-<script src="js/net.js?v=20261206a"></script>
-<script src="js/game.js?v=20261206a"></script>
-<script src="js/music.js?v=20261206a"></script>
-<script src="js/account.js?v=20261206a"></script>
-<script src="js/touch.js?v=20261206a"></script>
-<script src="js/main.js?v=20261206a"></script>
+<script src="js/art.js?v=20261206e"></script>
+<script src="js/kojo.js?v=20261206e"></script>
+<script src="js/skins.js?v=20261206e"></script>
+<script src="js/net.js?v=20261206e"></script>
+<script src="js/game.js?v=20261206e"></script>
+<script src="js/music.js?v=20261206e"></script>
+<script src="js/account.js?v=20261206e"></script>
+<script src="js/touch.js?v=20261206e"></script>
+<script src="js/main.js?v=20261206e"></script>
 </body>
 </html>
