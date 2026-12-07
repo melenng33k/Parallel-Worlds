@@ -59,8 +59,8 @@ function fighterPalette(charIdx, slot) {
     return { skin: '#8b93a8', skinHi: '#a9b1c5', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#c9a24d', accentHi: '#ecd9a0', hair: '#5c6478', hairHi: '#7d859b', eye: '#1a1c2c' };
   }
   if (charIdx === 2) {
-    // PRISME : peau lunaire, robe teintée par le slot, arcane violet
-    return { skin: '#e2d4ff', skinHi: '#f2e9ff', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#b06cff', accentHi: '#d9bfff', hair: m.mainD, hairHi: m.mainHi, eye: '#7cffea' };
+    // VORTEX : mage de la tempête — peau d'azur pâle, cheveux d'orage, éclair céleste
+    return { skin: '#cfe4ff', skinHi: '#eaf6ff', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#3ec5ff', accentHi: '#8fdcff', hair: '#bfe0ff', hairHi: '#eaf6ff', eye: '#7cffea' };
   }
   if (charIdx === 3) {
     // VOLT : foudre — cheveux noirs à mèches jaunes, accents électriques
@@ -75,8 +75,8 @@ function fighterPalette(charIdx, slot) {
     return { skin: '#e9d8b8', skinHi: '#fff2cf', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#ffd76e', accentHi: '#fff3c4', hair: '#2f7e4f', hairHi: '#52d273', eye: '#7cff6e' };
   }
   if (charIdx === 6) {
-    // VORTEX : mage de la tempête — peau d'azur pâle, cheveux d'orage, éclair céleste
-    return { skin: '#cfe4ff', skinHi: '#eaf6ff', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#3ec5ff', accentHi: '#8fdcff', hair: '#bfe0ff', hairHi: '#eaf6ff', eye: '#7cffea' };
+    // PRISME : peau lunaire, robe teintée par le slot, arcane violet
+    return { skin: '#e2d4ff', skinHi: '#f2e9ff', main: m.main, mainD: m.mainD, mainHi: m.mainHi, accent: '#b06cff', accentHi: '#d9bfff', hair: m.mainD, hairHi: m.mainHi, eye: '#7cffea' };
   }
   if (charIdx === 7) {
     // ÉCLIPSE : le vide entre les mondes — silhouette d'ombre, couronne dorée, rose corona
@@ -507,7 +507,8 @@ function drawStage(ctx, th, t) {
    JAMAIS un redessin du personnage. Le rendu est réduit (échelle 0,52, ~28 px de haut)
    pour coller au gabarit des autres combattants ; la version blanche de chaque frame
    sert de flash de dégât. */
-var KOJO_PNG = 'data:image/png;base64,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';
+var KOJO_PNG = 'data:image/png;base64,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';
 var KOJOSPR = {
   ready: false, cv: null, flashCv: null, w: 0, h: 0,
   dw: 0, dh: 0,            // dimensions affichées (réduites)
@@ -671,11 +672,11 @@ function drawKojoSprite(ctx, f, t, s, flash, running) {
 /* ---------- Combattant pixel art (8 personnages) ----------
    NOVA (0) : combattant équilibré d'origine — écharpe flottante.
    TITAN (1) : colosse de pierre — torse massif, épaulières, poings larges.
-   PRISME (2) : arcaniste — robe évasée, capuche, orbe flottant, ligne de visée.
+   VORTEX (2) : tempête — robe de mage, chapeau pointu, onde et laser fragiles.
    VOLT (3) : éclair — antenne-foudre, visière électrique.
    ORION (4) : chasseur — queue de cheval, épaulière, spécial au corps à corps.
    GAÏA (5) : gardienne — cuirasse, jupe de feuillage, couronne de ronces.
-   VORTEX (6) : tempête — robe de mage, chapeau pointu.
+   PRISME (6) : arcaniste — robe évasée, capuche, orbe flottant, onde et laser puissants.
    ÉCLIPSE (7) : divin — cape d'ombre, couronne d'éclipse.
    KOJO (8) : sorcier infini — combinaison sombre à col haut, chevelure d'argent couvrant les yeux, éclairs violets et cyan. */
 function drawFighter(ctx, f, t) {
@@ -836,7 +837,7 @@ function drawFighter(ctx, f, t) {
   } else if (ci === 5) {
     // GAÏA : graine lumineuse qui flotte près de l'épaule
     if (!flash && t % 6 < 3) R.push({ x: 5, y: ty - 2, w: 1, h: 1, c: col.accentHi });
-  } else if (ci === 6) {
+  } else if (ci === 2) {
     // VORTEX : chapeau pointu + volute d'orage
     R.push({ x: -4, y: hy - 3, w: 10, h: 1, c: C(col.mainD) });
     R.push({ x: -2, y: hy - 5, w: 6, h: 2, c: C(col.main) });
@@ -928,19 +929,22 @@ function drawFighter(ctx, f, t) {
     }
   }
 
-  // KOJO : orbes jumeaux — rouge et violet tournent autour de lui (ses deux attaques)
-  // + éclairs violets et cyan qui crépitent autour de lui (énergie du sorcier infini)
+  // KOJO : orbes jumeaux tournent autour de lui — couleurs du SKIN équipé
+  // (braise MALÉFIQUE, lumière CÉLESTE, rouge et or de NOËL ; rouge et violet
+  // en version de base) + éclairs qui crépitent (étincelles du skin)
   if (ci === 8 && !flash) {
+    const kp = (typeof SKIN_DEFS !== 'undefined' && f.skin && SKIN_DEFS[f.skin]) ? SKIN_DEFS[f.skin].pal : null;
+    const kc = (typeof SKIN_FX !== 'undefined' && f.skin && SKIN_FX[f.skin]) ? SKIN_FX[f.skin].spark : null;
     const oa = t / 9;
-    px(ctx, Math.cos(oa) * 8 - 1, -9 + Math.sin(oa) * 4 - 1, 2, 2, '#ff5b4a');
-    px(ctx, Math.cos(oa + 3.14) * 8 - 1, -9 + Math.sin(oa + 3.14) * 4 - 1, 2, 2, '#b06cff');
+    px(ctx, Math.cos(oa) * 8 - 1, -9 + Math.sin(oa) * 4 - 1, 2, 2, kp ? kp.accent : '#ff5b4a');
+    px(ctx, Math.cos(oa + 3.14) * 8 - 1, -9 + Math.sin(oa + 3.14) * 4 - 1, 2, 2, kp ? kp.accentHi : '#b06cff');
     const seq = Math.floor(t / 4);
     for (let i = 0; i < 3; i++) {
       const sd = (seq * 5 + i * 11) % 17;
       const side = (sd % 2 === 0) ? -1 : 1;
       const bx = side * (8 + (sd * 7) % 9);
       const by = -20 + (sd * 3) % 16;
-      const lc = ((seq + i) % 2 === 0) ? '#b06cff' : '#7cffea';
+      const lc = kc ? kc[((seq + i) % 2 === 0) ? 1 : 0] : (((seq + i) % 2 === 0) ? '#b06cff' : '#7cffea');
       ctx.globalAlpha = 0.36 + 0.36 * (((seq + i) % 3) / 2);
       px(ctx, bx, by, 1, 3, lc);
       px(ctx, bx - side, by + 2, 1, 3, lc);
@@ -949,18 +953,22 @@ function drawFighter(ctx, f, t) {
     }
   }
 
-  // aura de malédiction : la victime de KOJO crépite de violet pendant les 3 s à 400 %
+  // aura de malédiction : la victime de KOJO crépite pendant les 3 s à 400 % —
+  // aux couleurs du skin du KOJO qui a jeté la malédiction (curseSk)
   if (f.curseT > 0) {
+    const cp = (typeof SKIN_DEFS !== 'undefined' && f.curseSk && SKIN_DEFS[f.curseSk]) ? SKIN_DEFS[f.curseSk].pal : null;
+    const cA = cp ? cp.main : '#b06cff';
+    const cB = cp ? cp.mainHi : '#e2ccff';
     const fl = Math.floor(t / 3) % 2;
     ctx.globalAlpha = 0.28 + 0.18 * fl;
-    ctx.strokeStyle = '#b06cff';
+    ctx.strokeStyle = cA;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, -9, 11 + fl, 0, 6.2832);
     ctx.stroke();
     for (let i = 0; i < 3; i++) {
       const a = t / 7 + i * 2.09;
-      px(ctx, Math.cos(a) * 10 - 1, -9 + Math.sin(a) * 10 - 1, 2, 2, i === fl ? '#e2ccff' : '#b06cff');
+      px(ctx, Math.cos(a) * 10 - 1, -9 + Math.sin(a) * 10 - 1, 2, 2, i === fl ? cB : cA);
     }
     ctx.globalAlpha = 1;
   }
@@ -1274,16 +1282,15 @@ function drawMiniFace(ctx, x, y, col, facing, charIdx) {
     px(ctx, fx + 11, fy + 1, 1, 1, col.mainHi);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else if (ci === 2) {
-    // PRISME : capuche d'arcane, visage dans l'ombre, œil luisant, gemme
-    px(ctx, fx - 1, fy, 14, 4, col.hair);
-    px(ctx, fx - 1, fy, 14, 1, col.hairHi);
+    // VORTEX : chapeau pointu d'orage + éclair
+    px(ctx, fx + 3, fy - 2, 4, 3, col.mainD);
+    px(ctx, fx - 1, fy, 14, 4, col.mainD);
+    px(ctx, fx - 1, fy, 14, 1, col.main);
+    px(ctx, fx - 1, fy + 3, 14, 1, col.accent);
     px(ctx, fx, fy + 4, 12, 9, col.skin);
     px(ctx, fx, fy + 4, 12, 1, col.skinHi);
-    px(ctx, fx - 1, fy + 3, 14, 2, col.main);
-    px(ctx, fx, fy + 6, 12, 4, '#241a3e');
-    const ex = facing > 0 ? fx + 7 : fx + 4;
-    px(ctx, ex, fy + 7, 1, 2, '#7cffea');
-    px(ctx, fx + 5, fy + 1, 2, 2, col.accent);
+    px(ctx, fx - 1, fy + 4, 14, 1, col.main);
+    px(ctx, facing > 0 ? fx + 6 : fx + 5, fy + 7, 1, 2, col.accentHi);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else if (ci === 3) {
     // VOLT : visière électrique + éclair d'antenne
@@ -1321,15 +1328,16 @@ function drawMiniFace(ctx, x, y, col, facing, charIdx) {
     px(ctx, facing > 0 ? fx + 6 : fx + 4, fy + 7, 2, 2, col.eye);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else if (ci === 6) {
-    // VORTEX : chapeau pointu d'orage + éclair
-    px(ctx, fx + 3, fy - 2, 4, 3, col.mainD);
-    px(ctx, fx - 1, fy, 14, 4, col.mainD);
-    px(ctx, fx - 1, fy, 14, 1, col.main);
-    px(ctx, fx - 1, fy + 3, 14, 1, col.accent);
+    // PRISME : capuche d'arcane, visage dans l'ombre, œil luisant, gemme
+    px(ctx, fx - 1, fy, 14, 4, col.hair);
+    px(ctx, fx - 1, fy, 14, 1, col.hairHi);
     px(ctx, fx, fy + 4, 12, 9, col.skin);
     px(ctx, fx, fy + 4, 12, 1, col.skinHi);
-    px(ctx, fx - 1, fy + 4, 14, 1, col.main);
-    px(ctx, facing > 0 ? fx + 6 : fx + 5, fy + 7, 1, 2, col.accentHi);
+    px(ctx, fx - 1, fy + 3, 14, 2, col.main);
+    px(ctx, fx, fy + 6, 12, 4, '#241a3e');
+    const ex = facing > 0 ? fx + 7 : fx + 4;
+    px(ctx, ex, fy + 7, 1, 2, '#7cffea');
+    px(ctx, fx + 5, fy + 1, 2, 2, col.accent);
     px(ctx, fx + 2, fy + 11, 8, 1, col.mainD);
   } else if (ci === 7) {
     // ÉCLIPSE : couronne d'éclipse, visage d'ombre, œil d'or
@@ -1415,7 +1423,10 @@ function drawPlayerHUD(ctx, f, x, label, right, oy) {
   const dy = y0 + 24 + Math.round((pop - 1) * 6);
   ctx.fillStyle = '#1a1c2c';
   ctx.fillText(dtxt, tx + 1, dy + 1);
-  ctx.fillStyle = f.curseT > 0 ? '#b06cff' : dmgColor(f.damage);   // maudit : la jauge clignote violet
+  // maudit : la jauge clignote aux couleurs du skin du KOJO qui a jeté la malédiction
+  ctx.fillStyle = f.curseT > 0
+    ? ((typeof SKIN_DEFS !== 'undefined' && f.curseSk && SKIN_DEFS[f.curseSk]) ? SKIN_DEFS[f.curseSk].col : '#b06cff')
+    : dmgColor(f.damage);
   ctx.fillText(dtxt, tx, dy);
   // vies : cristaux
   for (let i = 0; i < 3; i++) {
@@ -1450,11 +1461,11 @@ function drawCharPreview(cv, charIdx) {
   const PREV = [
     fighterPalette(0, 0),      // NOVA
     fighterPalette(1, 3),      // TITAN
-    { skin: '#e2d4ff', skinHi: '#f2e9ff', main: '#9b6cff', mainD: '#6a3fc9', mainHi: '#c9b0ff', accent: '#7cffea', accentHi: '#c9fff2', hair: '#6a3fc9', hairHi: '#c9b0ff', eye: '#7cffea' },   // PRISME
+    fighterPalette(2, 3),      // VORTEX (tempête — azur d'orage)
     fighterPalette(3, 0),      // VOLT
     fighterPalette(4, 1),      // ORION
     fighterPalette(5, 2),      // GAÏA
-    fighterPalette(6, 3),      // VORTEX
+    { skin: '#e2d4ff', skinHi: '#f2e9ff', main: '#9b6cff', mainD: '#6a3fc9', mainHi: '#c9b0ff', accent: '#7cffea', accentHi: '#c9fff2', hair: '#6a3fc9', hairHi: '#c9b0ff', eye: '#7cffea' },   // PRISME (arcane violet)
     fighterPalette(7, 0),      // ÉCLIPSE
     fighterPalette(8, 1)       // KOJO
   ];
