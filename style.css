@@ -122,19 +122,32 @@ input#joinCode:focus { border-color: var(--accent); }
 .lockTag { font-size: 6px; color: var(--accent2); letter-spacing: 1px; }
 .charCard.deny { animation: denyShake .35s steps(6) both; }
 
-/* ---- skins exclusifs (doublons légendaires/divins) ---- */
-.skinBtn {
-  font-family: inherit; font-size: 7px; letter-spacing: 1px;
-  padding: 3px 6px; margin-top: 2px; cursor: pointer;
+/* ---- skins : 3 familles par personnage (MALÉFIQUE / CÉLESTE / NOËL) ---- */
+.skinRow {
+  display: flex; gap: 3px; margin-top: 3px;
+  justify-content: center; flex-wrap: wrap;
+}
+.skinDot {
+  font-family: inherit; font-size: 6px; letter-spacing: 0;
+  padding: 4px 5px; cursor: pointer; min-width: 0;
   background: #10131f; color: #8a92b8;
   border: 2px solid #2a3052; box-shadow: 0 2px 0 rgba(0,0,0,.4);
 }
-.skinBtn:hover { border-color: #8a92b8; }
-.skinBtn.on {
-  color: var(--gold); border-color: var(--gold);
-  background: rgba(255, 215, 110, .08);
-  text-shadow: 0 0 6px rgba(255, 215, 110, .5);
+.skinDot:hover { border-color: #8a92b8; }
+.skinDot.k-demon { color: #ff8f7c; }
+.skinDot.k-ange  { color: #8fd0ff; }
+.skinDot.k-noel  { color: #7cff6e; }
+.skinDot.on {
+  color: #0b0c15; border-color: #ffffff;
+  text-shadow: none;
 }
+.skinDot.on.k-base  { background: #ffd76e; }
+.skinDot.on.k-demon { background: #ff5b4a; }
+.skinDot.on.k-ange  { background: #8fd0ff; }
+.skinDot.on.k-noel  { background: #7cff6e; }
+.skinDot.lock { opacity: .42; cursor: default; }
+.skinDot.lock:hover { border-color: #2a3052; }
+.skinDot.deny { animation: denyShake .35s steps(6) both; }
 .charCard.skinOn { border-color: rgba(255, 215, 110, .55); }
 .charCard.skinOn .charName { text-shadow: 0 0 7px rgba(255, 215, 110, .55); }
 @keyframes denyShake {
@@ -272,14 +285,71 @@ input#joinCode:focus { border-color: var(--accent); }
   }
 }
 
-/* ---------- layout mobile (choisi sur l'écran d'accueil) ---------- */
+/* ---------- layout mobile (choisi sur l'écran d'accueil) ----------
+   MENU PLEIN ÉCRAN : chaque panneau (overlay) devient fixe et couvre TOUT
+   l'écran (avant : coincé dans la bande du canvas, ~220 px en portrait).
+   Polices, boutons et cartes agrandis pour le doigt ; textes raccourcis
+   dans index.html. */
 body.mobile { padding: 4px; }
 body.mobile #wrap { width: 100vw; max-width: none; }
 body.mobile canvas#game { border-width: 3px; }
-body.mobile .overlay { inset: 3px; padding: 10px 8px; overflow-y: auto; }
-body.mobile .panel { max-height: 88vh; overflow-y: auto; min-width: 0; width: min(92vw, 430px); }
-body.mobile .btn { min-width: 0; width: 100%; max-width: 300px; }
-body.mobile .hint { max-width: 92vw; }
+body.mobile .overlay {
+  position: fixed; inset: 0;          /* menu = tout l'écran, pas juste le canvas */
+  padding: 14px 10px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto; gap: 12px;
+}
+body.mobile .title { font-size: clamp(24px, 8vw, 36px); }
+body.mobile .subtitle { font-size: 10px; }
+body.mobile .panel {
+  max-height: 86vh; overflow-y: auto; min-width: 0;
+  width: min(94vw, 540px); padding: 16px 14px; gap: 12px;
+}
+body.mobile .panelTitle { font-size: 16px; }
+body.mobile .btn { min-width: 0; width: 100%; max-width: none; font-size: 14px; padding: 16px 14px; }
+body.mobile .btn.small { font-size: 12px; padding: 14px; }
+body.mobile .btn.tiny { width: auto; font-size: 11px; padding: 12px; }
+body.mobile .themeRow { gap: 12px; }
+body.mobile .themeRow > div { font-size: 12px; min-width: 130px; }
+body.mobile .label { font-size: 10px; }
+body.mobile .hint { font-size: 9px; max-width: 96vw; line-height: 2; }
+body.mobile .status { font-size: 10px; }
+body.mobile .or { font-size: 10px; }
+body.mobile .code { font-size: 28px; }
+body.mobile .coinLine { font-size: 14px; }
+body.mobile .big { font-size: 26px; }
+body.mobile .accountBar { font-size: 10px; }
+body.mobile .adminBadge { font-size: 10px; }
+body.mobile .controls { font-size: 10px; }
+body.mobile .controls td { line-height: 2.4; }
+body.mobile .footer { font-size: 9px; }
+body.mobile input#joinCode { font-size: 18px; width: 250px; }
+body.mobile .authPanel input { font-size: 14px; width: min(84vw, 290px); }
+body.mobile #adminPanel input { font-size: 14px; width: min(84vw, 290px); }
+/* cartes de personnages : plus grandes et lisibles */
+body.mobile .charGrid { gap: 10px; }
+body.mobile .charCard { width: 118px; padding: 6px 4px 8px; }
+body.mobile .charCard canvas { width: 64px; height: 64px; }
+body.mobile .charName { font-size: 11px; }
+body.mobile .charTag { font-size: 7px; }
+body.mobile .charDesc { font-size: 7px; }
+body.mobile .lockTag { font-size: 7px; }
+body.mobile .skinDot { font-size: 9px; padding: 9px 10px; }
+body.mobile .slotRow { font-size: 10px; padding: 8px 10px; }
+body.mobile .rateRow { font-size: 9px; }
+body.mobile .gachaName { font-size: 16px; }
+body.mobile .gachaRarity { font-size: 11px; }
+/* premier lancement sur téléphone (avant le choix de l'appareil) : l'écran
+   APPAREIL et la connexion occupent déjà tout l'écran, aux tailles mobiles */
+@media (max-width: 820px) {
+  #deviceSelect, #auth { position: fixed; inset: 0; }
+  #deviceSelect .panel, #auth .panel { width: min(94vw, 540px); padding: 16px 14px; gap: 12px; }
+  #deviceSelect .panelTitle, #auth .panelTitle { font-size: 16px; }
+  #deviceSelect .btn, #auth .btn { min-width: 0; width: 100%; font-size: 14px; padding: 16px 14px; }
+  #deviceSelect .btn.tiny, #auth .btn.tiny { width: auto; font-size: 11px; padding: 12px; }
+  #deviceSelect .label, #auth .label { font-size: 10px; }
+  #deviceSelect .status, #auth .status { font-size: 10px; }
+  #auth .authPanel input { font-size: 14px; width: min(84vw, 290px); }
+}
 /* téléphone en paysage : le canvas garde sa hauteur sous le bord de l'écran */
 @media (orientation: landscape) {
   body.mobile #wrap { width: min(96vw, calc(74vh * 16 / 9)); }
