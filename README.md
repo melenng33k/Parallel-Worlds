@@ -117,25 +117,38 @@ clavier dans le jeu : aucune règle de gameplay n'est dupliquée.
   signé par la machine de la victime** : hôte ou invité, à distance (onde, flèche, laser,
   orbe) ou au corps à corps, le kill est bien crédité sur la machine du tueur.
 - **GACHA — Invocation stellaire** : **10 pièces = 1 invocation**, tirage pondéré par
-  rareté. Doublon = **8 pièces rendues**. Les taux exacts sont affichés dans le panneau.
-- **SKINS EXCLUSIFS — doublon LÉGENDAIRE ou DIVIN** : en plus des 8 pièces rendues, un
-  doublon de VORTEX, ÉCLIPSE ou KOJO débloque **le skin exclusif du personnage** (une
-  seule fois par perso) : une variante stylée avec une **aura visuelle unique**.
-  Chaque skin a son identité — aucune aura ne se ressemble :
-  - **VORTEX PRIMORDIAL** : spirales d'émeraude et rafales orbitales ;
-  - **ÉCLIPSE TOTALE** : couronne carmin et braises sombres montantes ;
-  - **KOJO INFINI** : sphère du vide, orbes en ∞ et crépitement violet — et le skin
-    **remplace vraiment le sprite en combat** : la pose « chevelure hérissée » de
-    l'image fournie (avec ses vues de côté recolorées) s'affiche partout, pas seulement
-    l'aura.
-  Le skin s'équipe automatiquement au déblocage et se **désactive/réactive** librement
-  via le bouton **SKIN : ON/OFF** de la carte du personnage dans l'inventaire. Les
-  skins restent liés aux doublons (le mode admin donne les personnages, pas les skins).
+  rareté. Doublon = **8 pièces rendues**... ou **JACKPOT** : chaque doublon a
+  **5 % de chance d'offrir un des 3 skins du personnage** tiré (à la place de la
+  compensation). Les taux exacts sont affichés dans le panneau.
+- **SKINS — 3 familles pour CHAQUE personnage** : MALÉFIQUE, CÉLESTE et NOËL.
+  Le skin change le look **et les effets d'attaque** :
+  - **MALÉFIQUE** : cornes, ailes de démon battantes, flammèches qui s'élèvent —
+    palette de braise sombre. Ondes et lasers rouge braise, et l'orbe de KOJO
+    devient une **bombe de sang** ; l'orbe maudit une **sphère de sang** pourpre.
+  - **CÉLESTE** : auréole dorée qui oscille, ailes d'ange de plumes, étincelles —
+    palette d'azur et de blanc. Ondes et lasers bleu clair, orbe de KOJO en
+    **orbe de lumière** dorée, orbe maudit en **givre divin**.
+  - **NOËL** : sapin de Noël vivant — étoile dorée au sommet, ampoules qui
+    clignotent sur le torse, guirlande et neige. Ondes et lasers vert de pin,
+    orbe de KOJO en **cadeau explosif** (paquet, ruban doré, noeud rouge) et
+    orbe maudit en **boule de Noël** rayée rouge et blanc.
+  Déblocage : **5 % de chance sur chaque doublon gacha** (le skin remplace la
+  compensation de 8 pièces ; s'il te manque plusieurs skins, le tirage en
+  choisit un au hasard). **NOVA**, hors gacha, gagne les siens **par exploits de
+  KO : 15 / 30 / 60 KO** (annoncés en combat au moment exact du seuil). Le skin
+  gagné s'équipe automatiquement et se change librement dans l'inventaire
+  (boutons BASE / DÉMON / ANGE / NOËL sur chaque carte ; les verrouillés
+  affichent « 5 % » — ou les KO restants pour NOVA). Les skins restent liés aux
+  doublons et aux exploits (le mode admin donne les personnages, pas les skins).
 - **KOJO, les images fournies** : la pose « mains dans les poches » (manteau bleu) est le
-  sprite de base du jeu ; la pose « chevelure hérissée » est le skin exclusif KOJO INFINI.
+  sprite de base du jeu ; la pose « chevelure hérissée » sert le skin MALÉFIQUE.
   Chacune est rendue de face (menus) et en **vue de côté générée** pour le jeu, avec de
   vraies animations multi-frames : les bras, les jambes et les cheveux bougent dans
-  chaque état (course, saut, chute, attaque, spéciale, parade, touché).
+  chaque état (course, saut, chute, attaque, spéciale, parade, touché). Les skins
+  teintent le sprite (multiplication pixel : braise, azur ou vert de pin) et lui
+  ajoutent cornes, auréole ou étoile. Ses **orbes jumeaux et éclairs** suivent
+  aussi la palette du skin, et l'**aura de malédiction** prend les couleurs du
+  skin du KOJO lanceur (la jauge « 400 % » du maudit change avec elle).
 - **IA à la force de leur personnage** : chaque IA est skillée selon SON personnage
   (KOJO et ÉCLIPSE réagissent vite, parade souvent et décoiffent le combo ; TITAN reste
   plus lent et bourrin) — en combat comme en précision sur les flèches du combo.
@@ -158,19 +171,21 @@ clavier dans le jeu : aucune règle de gameplay n'est dupliquée.
 
 ## Personnages (9)
 
-Ordre = puissance croissante. Les 8 autres se gagnent **uniquement** à la gacha.
+Ordre = rareté ET puissance croissantes — **plus un perso est rare, plus il est fort**.
+Les 8 autres se gagnent **uniquement** à la gacha. VORTEX et PRISME ont échangé
+leurs places : VORTEX est le caster commun fragile, PRISME le LÉGENDAIRE blindé.
 
 | Perso | Rareté (taux gacha) | Style | Particularités |
 |---|---|---|---|
 | **NOVA** | Départ | Équilibré | Polyvalent, aucune faiblesse ni force extrême. |
-| **TITAN** | Commun (27 %) | Bastion | Très lent, encaisse **30 % de dégâts en moins**, frappe **30 % plus fort**. |
-| **PRISME** | Commun (23 %) | Arcaniste | Semi-distance : onde rapide (J) + **laser plein écran** (K). Canon de verre : **+50 % de dégâts encaissés**. |
+| **TITAN** | Commun (27 %) | Bastion | Le moins rare : gros coups lents, mais lent partout, IA naïve. |
+| **VORTEX** | Commun (23 %) | Tempête | Caster accessible : onde (J) + laser plein écran (K), mais canon de verre (+45 % de dégâts encaissés). |
 | **VOLT** | Rare (17 %) | Éclair | Le plus rapide du jeu, attaque et charge accélérées, frappe un peu plus fort que NOVA. |
 | **ORION** | Épique (13 %) | Chasseur | Flèche d'énergie à distance (J, courte portée mais rapide) et **spéciale écrasante au corps à corps** (K). |
-| **GAÏA** | Mythique (9 %) | Gardienne | Le tank ultime : **58 % de dégâts en moins** et le coup le plus dur du jeu (+42 %), silhouettes massives. |
-| **VORTEX** | Légendaire (6 %) | Tempête | Onde qui traverse l'écran et laser renforcé — la puissance de PRISME **sans la fragilité**. |
+| **GAÏA** | Mythique (9 %) | Gardienne | Le tank ultime : **32 % de dégâts en moins** et les coups les plus durs du corps à corps (+20 %), silhouette massive. |
+| **PRISME** | Légendaire (6 %) | Arcaniste | La puissance sans la fragilité : **onde qui traverse l'écran** (J) + **laser renforcé** (K), rapide et résistant. |
 | **ÉCLIPSE** | Divin (3 %) | Apothéose | Onde dévorante (x1,3), laser annihilateur, charge la plus rapide du jeu, excellent partout. |
-| **KOJO** | Divin (2 %) | Dieu déchu | **Orbe rouge** qui explose en zone et **propulse tout** (J) + **orbe maudit** qui fige l'ennemi à **400 % pendant 3 s** (K). La carte la plus rare du jeu ! |
+| **KOJO** | Divin (2 %) | Dieu déchu | **Orbe rouge** qui explose en zone (J) + **orbe maudit** qui fige l'ennemi à **400 % pendant 3 s** (K). La carte la plus rare du jeu — et la plus forte ! |
 
 ## Rendu (refonte visuelle)
 
@@ -216,21 +231,24 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
 - HTML5 / Canvas 480x270 (upscale "pixelated"), JavaScript vanilla, aucun build.
 - Pixel art généré procéduralement (aucune image externe), **sauf KOJO** : le personnage
   provient des deux images pixel art fournies par le joueur (base « mains dans les
-  poches » et skin « chevelure hérissée »), intégrées en base64 dans `js/kojo.js` — module
-  autonome chargé après `art.js` qui surcharge proprement le rendu KOJO. Au chargement,
-  `buildKojoFramesFrom()` décline chaque image en frames par découpage par lignes
-  (ondulation de la chevelure et du manteau, ciseaux de jambes à la course,
-  inclinaisons d'attaque/spéciale, accroupissement de charge et de parade) — chaque
+  poches » et pose « chevelure hérissée » pour le skin MALÉFIQUE), intégrées en base64
+  dans `js/kojo.js` — module autonome chargé après `art.js` qui surcharge proprement le
+  rendu KOJO. Au chargement, `buildKojoFramesFrom()` décline chaque image en frames par
+  découpage par lignes (ondulation de la chevelure et du manteau, ciseaux de jambes à la
+  course, inclinaisons d'attaque/spéciale, accroupissement de charge et de parade) — chaque
   frame n'est qu'un décalage géométrique de l'original, jamais un redessin ; le rendu est
   réduit au gabarit des autres combattants (~28 px). Les **vues de côté** (17 frames :
   course, saut, chute, attaque, spéciale, parade, touché) sont dessinées dans la palette du
-  skin et **recolorées pixel par pixel** (`kojoRecolor`) pour la version de base. Le skin
-  exclusif KOJO INFINI remplace le sprite partout en combat quand il est équipé. Un corps
-  procédural de secours assure le rendu avant le chargement et hors navigateur (tests).
+  skin d'origine et **recolorées pixel par pixel** (`kojoRecolor`) pour la version de base.
+  Les skins (`js/skins.js`) **teintent** ensuite chaque frame par multiplication canvas
+  (`kojoTintCv` : braise, azur ou vert de pin) et lui ajoutent les décorations (cornes,
+  ailes de démon, auréole, ailes d'ange, étoile, guirlandes, neige) autour du sprite.
+  Un corps procédural de secours assure le rendu avant le chargement et hors navigateur (tests).
 - **Compte & sauvegarde** : `js/account.js` — comptes dans `localStorage`
   (`pw_accounts_v1`), session (`pw_session_v1`), code PIN haché (FNV-1a, jamais en clair),
   économie (pièces, tirage pondéré exactement conforme aux taux affichés, remboursement
-  des doublons). Sans serveur : la sauvegarde est locale à l'appareil, comme une
+  des doublons, **jackpot de skin à 5 % sur les doublons**, exploits de KO pour les skins
+  NOVA). Sans serveur : la sauvegarde est locale à l'appareil, comme une
   sauvegarde de jeu console. La dépendance `PWA` est chargée avant `main.js` et le moteur
   y accède de façon défensive (`typeof PWA !== 'undefined'`).
 - **KOJO, orbes et malédiction** : l'orbe rouge (`ORB_*`) vole jusqu'à 88 px puis
@@ -292,6 +310,11 @@ Toujours du **pixel art procédural** (aucune image externe), mais beaucoup plus
   croix directionnelle + ATK (J) / SPÉ (K) / DEF (L) + pause et son — affichés en barre
   sous le canvas en portrait et superposés aux coins en paysage ; le combo de rythme se
   joue avec les mêmes flèches tactiles.
+- **Menu mobile plein écran** : en mode mobile, chaque panneau (menu, connexion, choix de
+  l'appareil) devient `position: fixed` et couvre tout l'écran au lieu de la seule bande
+  du canvas ; polices, boutons (~52 px) et cartes de personnages agrandis pour le doigt.
+  Tous les textes de l'interface ont été raccourcis au maximum (aides sur une ligne,
+  boutons d'un mot, descriptions de personnages en quelques mots).
 - Multijoueur : WebRTC P2P avec signalisation PeerJS (serveur public gratuit) ;
   les échanges de jeu transitent en direct entre les navigateurs.
 - Déploiement : GitHub Pages sert la branche `main` directement (dossier racine), sans build —
