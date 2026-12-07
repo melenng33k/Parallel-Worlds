@@ -76,7 +76,7 @@ else {   // suggestion : sur écran tactile, le mode MOBILE est conseillé
   const tactile = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
   if (tactile) {
     $('devMobile').classList.add('sug');
-    $('devHint').textContent = 'Appareil tactile détecté : le mode MOBILE est conseillé.';
+    $('devHint').textContent = 'Écran tactile : MOBILE conseillé.';
   }
 }
 
@@ -104,10 +104,10 @@ function buildCharCards(containerId, onPick) {
     card.className = 'charCard' + (i === selIdx ? ' sel' : '') + (owned ? '' : ' locked');
     const cv = document.createElement('canvas');
     cv.width = 64; cv.height = 64;
-    drawCharPreview(cv, i);
+    drawCharPreview(cv, i, (owned && PWA.session()) ? PWA.skinEq(c.id) : '');
     const nm = document.createElement('div'); nm.className = 'charName'; nm.textContent = c.name;
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
-    const ds = document.createElement('div'); ds.className = 'charDesc'; ds.textContent = owned ? c.desc : 'Obtiens-le dans la gacha !';
+    const ds = document.createElement('div'); ds.className = 'charDesc'; ds.textContent = owned ? c.desc : 'Dans la gacha !';
     card.appendChild(cv); card.appendChild(nm); card.appendChild(tg); card.appendChild(ds);
     if (!owned) {
       const lk = document.createElement('div'); lk.className = 'lockTag'; lk.textContent = 'VERROUILLÉ';
@@ -178,19 +178,19 @@ $('themeNext2').onclick = () => cycleTheme(1);
 let soloAIs = 1;
 let soloCharIdx = 0;
 
-function updateAiLabel() { $('aiLabel').textContent = 'ADVERSAIRES IA : ' + soloAIs; }
+function updateAiLabel() { $('aiLabel').textContent = 'IA : ' + soloAIs; }
 $('aiPrev').onclick = () => { soloAIs = Math.max(1, soloAIs - 1); updateAiLabel(); Sfx.select(); };
 $('aiNext').onclick = () => { soloAIs = Math.min(3, soloAIs + 1); updateAiLabel(); Sfx.select(); };
 
 $('btnSolo').onclick = () => { Sfx.ensure(); Sfx.select(); showPanel('soloPanel'); };
-/* skins exclusifs équipés : applique l'état du compte local aux combattants
-   (solo et en ligne — chaque machine rend les auras d'après son propre compte) */
+/* skins équipés : applique l'état du compte local aux combattants
+   (solo et en ligne — chaque machine rend les skins d'après son propre compte) */
 function applyLocalSkins() {
   if (!PWA.session()) return;
   const fs = game.fighters || [];
   for (const f of fs) {
     const c = CHAR_DEFS[f.charIdx || 0];
-    f.skinOn = !!(c && PWA.skinOn(c.id));
+    f.skin = (c && PWA.skinEq(c.id)) || '';
   }
 }
 
@@ -276,7 +276,7 @@ function renderLobby() {
     const row = document.createElement('div');
     row.className = 'slotRow' + (s && s.id === myId ? ' me' : '');
     const who = document.createElement('span');
-    if (!s) who.textContent = 'LIBRE — en attente...';
+    if (!s) who.textContent = 'LIBRE';
     else if (s.id === myId) who.textContent = (s.id === 0 ? 'TOI (HÔTE)' : 'TOI');
     else if (s.id === 0) who.textContent = 'HÔTE';
     else who.textContent = 'JOUEUR ' + (s.id + 1);
@@ -292,11 +292,11 @@ function renderLobby() {
     $('btnLaunch').classList.remove('hidden');
     $('btnLaunch').disabled = n < 2;
     $('lobbyStatus').textContent = n < 2
-      ? 'En attente de joueurs... partage le code !'
-      : n + ' joueur' + (n > 1 ? 's' : '') + ' dans le salon. C\'est parti quand tu veux !';
+      ? 'En attente — partage le code !'
+      : n + ' joueurs — prêt !';
   } else {
     $('btnLaunch').classList.add('hidden');
-    $('lobbyStatus').textContent = 'Connecté ! Choisis ton personnage, l\'hôte lance la partie.';
+    $('lobbyStatus').textContent = 'Connecté ! L\'hôte lance la partie.';
   }
 }
 
@@ -307,7 +307,7 @@ function broadcastLobby() {
 $('btnHost').onclick = () => {
   Sfx.ensure();
   if (typeof Peer === 'undefined') {
-    $('joinStatus').textContent = 'Réseau indisponible (CDN PeerJS bloqué).';
+    $('joinStatus').textContent = 'Réseau indisponible.';
     return;
   }
   $('btnHost').disabled = true;
@@ -324,11 +324,11 @@ $('btnJoin').onclick = () => {
   Sfx.ensure();
   const code = $('joinCode').value.trim().toUpperCase();
   if (code.length !== 5) {
-    $('joinStatus').textContent = 'Entre un code à 5 caractères.';
+    $('joinStatus').textContent = 'Code à 5 caractères.';
     return;
   }
   if (typeof Peer === 'undefined') {
-    $('joinStatus').textContent = 'Réseau indisponible (CDN PeerJS bloqué).';
+    $('joinStatus').textContent = 'Réseau indisponible.';
     return;
   }
   $('btnHost').disabled = true;
@@ -420,7 +420,7 @@ function wireNet() {
     if (m.t === 'bye') {
       game.abortDuel();
       if (game.mode === 'online') showOverlay('netlost', true);
-      else quitLobby('Un joueur a quitté le salon.');
+      else quitLobby('Un joueur est parti.');
       return;
     }
     if (m.t === 'lobby') {
@@ -470,7 +470,7 @@ function setAuthMode(m) {
   $('tabLogin').classList.toggle('on', m === 'login');
   $('tabCreate').classList.toggle('on', m === 'create');
   $('authTitle').textContent = m === 'login' ? 'CONNEXION' : 'NOUVEAU COMPTE';
-  $('btnAuthGo').textContent = m === 'login' ? 'SE CONNECTER' : 'CRÉER LE COMPTE';
+  $('btnAuthGo').textContent = m === 'login' ? 'SE CONNECTER' : 'CRÉER';
   $('authErr').textContent = '';
 }
 
@@ -504,11 +504,11 @@ function updateAccountBar() {
   if (!PWA.session()) return;
   $('accName').textContent = PWA.session();
   $('accCoins').textContent = PWA.coins() + ' PIÈCES';
-  $('gachaCoins').textContent = 'PIÈCES : ' + PWA.coins();
-  $('btnPull').textContent = 'INVOQUER — ' + PWA.cost() + ' PIÈCES';
-  $('invCoins').textContent = 'PIÈCES : ' + PWA.coins();
+  $('gachaCoins').textContent = PWA.coins() + ' PIÈCES';
+  $('btnPull').textContent = 'INVOQUER (' + PWA.cost() + ')';
+  $('invCoins').textContent = PWA.coins() + ' PIÈCES';
   const st = PWA.stats();
-  $('invStats').textContent = 'KO : ' + st.kills + ' · Invocations : ' + st.pulls + ' · Victoires : ' + st.wins;
+  $('invStats').textContent = 'KO ' + st.kills + ' · INVOC. ' + st.pulls + ' · VICT. ' + st.wins;
 }
 
 function charIdxOf(id) {
@@ -523,10 +523,12 @@ function renderRates() {
     const row = document.createElement('div');
     row.className = 'rateRow';
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
-    drawCharPreview(cv, charIdxOf(c.id));
+    drawCharPreview(cv, charIdxOf(c.id), PWA.skinEq(c.id));
     const nm = document.createElement('span'); nm.className = 'rrName'; nm.textContent = c.name;
     const rar = document.createElement('span'); rar.className = 'rrRar'; rar.textContent = c.rarity; rar.style.color = c.col;
-    const own = document.createElement('span'); own.className = 'rrOwn'; own.textContent = PWA.has(c.id) ? 'OBTENU' : '·';
+    const nbSkins = PWA.skinsOf(c.id).length;
+    const own = document.createElement('span'); own.className = 'rrOwn';
+    own.textContent = PWA.has(c.id) ? (nbSkins ? 'OBTENU · ' + nbSkins + ' SKIN' + (nbSkins > 1 ? 'S' : '') : 'OBTENU') : '·';
     const rate = document.createElement('span'); rate.className = 'rrRate'; rate.textContent = c.rate + ' %';
     row.appendChild(cv); row.appendChild(nm); row.appendChild(rar); row.appendChild(own); row.appendChild(rate);
     cont.appendChild(row);
@@ -537,15 +539,15 @@ function buildInvGrid() {
   const cont = $('invGrid');
   cont.innerHTML = '';
   const adminOn = PWA.admin().on;
+  const kills = PWA.session() ? PWA.stats().kills : 0;
   CHAR_DEFS.forEach((c, i) => {
     const owned = PWA.session() ? PWA.has(c.id) : i === 0;
     const viaAdmin = PWA.session() && adminOn && !PWA.hasReal(c.id);
-    const skinUnlocked = PWA.session() && PWA.hasSkin(c.id);
-    const skinOn = skinUnlocked && PWA.skinOn(c.id);
+    const eq = (owned && PWA.session()) ? PWA.skinEq(c.id) : '';
     const card = document.createElement('div');
-    card.className = 'charCard' + (owned ? '' : ' locked') + (skinOn ? ' skinOn' : '');
+    card.className = 'charCard' + (owned ? '' : ' locked') + (eq ? ' skinOn' : '');
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
-    drawCharPreview(cv, i, skinOn);
+    drawCharPreview(cv, i, eq);
     const nm = document.createElement('div'); nm.className = 'charName'; nm.textContent = c.name;
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
     card.appendChild(cv); card.appendChild(nm); card.appendChild(tg);
@@ -554,20 +556,46 @@ function buildInvGrid() {
     else if (viaAdmin) { tag.style.color = '#ffd76e'; tag.textContent = 'ADMIN'; }
     else { tag.textContent = 'GACHA !'; }
     card.appendChild(tag);
-    /* skin exclusif : badge doré + bouton activer/désactiver */
-    if (skinUnlocked) {
-      const info = PWA.skinInfo(c.id);
-      const skb = document.createElement('button');
-      skb.className = 'skinBtn' + (skinOn ? ' on' : '');
-      skb.textContent = skinOn ? 'SKIN : ON' : 'SKIN : OFF';
-      skb.title = info ? info.name + ' — ' + info.fx : '';
-      skb.onclick = (ev) => {
-        ev.stopPropagation();
-        Sfx.ensure(); Sfx.select();
-        PWA.setSkin(c.id, !PWA.skinOn(c.id));
-        buildInvGrid();
+    /* sélecteur de skins : BASE / MALÉFIQUE / CÉLESTE / NOËL.
+       Les skins verrouillés affichent le moyen de les obtenir :
+       « 5 % » sur un doublon gacha, ou le nombre de KO restants pour NOVA. */
+    if (owned && PWA.session()) {
+      const row = document.createElement('div'); row.className = 'skinRow';
+      const mk = (sk, label) => {
+        const b = document.createElement('button');
+        const has = sk ? PWA.hasSkin(c.id, sk) : true;
+        b.className = 'skinDot k-' + (sk || 'base') + (eq === sk ? ' on' : '') + (has ? '' : ' lock');
+        if (has) b.textContent = label;
+        else if (c.id === 'nova') b.textContent = Math.max(0, PWA.novaNeeds(sk) - kills) + ' KO';
+        else b.textContent = '5%';
+        b.title = sk
+          ? (has ? PWA.skinName(c.id, sk) + ' — ' + (PWA.skinInfo(sk) || {}).fx
+                 : (c.id === 'nova'
+                     ? 'Skin NOVA à débloquer : ' + PWA.novaNeeds(sk) + ' KO au total'
+                     : 'Skin offert par un DOUBLON gacha (5 % de chance)'))
+          : 'Version de base de ' + c.name;
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          Sfx.ensure();
+          if (!has) {
+            Sfx.locked();
+            b.classList.add('deny');
+            setTimeout(() => b.classList.remove('deny'), 380);
+            return;
+          }
+          Sfx.select();
+          PWA.setSkin(c.id, sk || '');
+          buildInvGrid();
+          renderRates();
+          rebuildCharCards();   // les aperçus des lobbys suivent l'équipement
+        };
+        row.appendChild(b);
       };
-      card.appendChild(skb);
+      mk('', 'BASE');
+      mk('demon', 'DÉMON');
+      mk('ange', 'ANGE');
+      mk('noel', 'NOËL');
+      card.appendChild(row);
     }
     cont.appendChild(card);
   });
@@ -595,16 +623,24 @@ $('btnPull').onclick = () => {
   res.classList.remove('reveal');
   void res.offsetWidth;   // relance l'animation d'apparition
   res.classList.add('reveal');
-  drawCharPreview($('gachaCv'), charIdxOf(r.id), false);
-  $('gachaName').textContent = r.name;
-  $('gachaName').style.color = r.col;
-  $('gachaRarity').textContent = r.rarity + (r.dup ? ' — DOUBLON' : ' — NOUVEAU !');
-  $('gachaRarity').style.color = r.col;
+  drawCharPreview($('gachaCv'), charIdxOf(r.id), r.skinNew ? r.skinId : PWA.skinEq(r.id));
   if (r.skinNew) {
-    $('gachaRarity').textContent += ' — SKIN EXCLUSIF DÉBLOQUÉ !';
-    $('gachaNote').textContent = '+' + r.refund + ' pièces, et le skin « ' + r.skinName + ' » est à toi ! (activable dans l\'inventaire)';
+    const info = PWA.skinInfo(r.skinId) || {};
+    $('gachaName').textContent = PWA.skinName(r.id, r.skinId);
+    $('gachaName').style.color = r.skinCol || info.col || '#ffd76e';
+    $('gachaRarity').textContent = r.rarity + ' — DOUBLON JACKPOT !';
+    $('gachaRarity').style.color = r.skinCol || '#ffd76e';
+    $('gachaNote').textContent = 'SKIN « ' + PWA.skinName(r.id, r.skinId) + ' » À TOI ! Équipe-le dans l\'inventaire.';
   } else {
-    $('gachaNote').textContent = r.dup ? '+' + r.refund + ' pièces rendues pour ce doublon.' : 'Ajouté à ton inventaire !';
+    $('gachaName').textContent = r.name;
+    $('gachaName').style.color = r.col;
+    $('gachaRarity').textContent = r.rarity + (r.dup ? ' — DOUBLON' : ' — NOUVEAU !');
+    $('gachaRarity').style.color = r.col;
+    $('gachaNote').textContent = r.dup
+      ? (r.allSkins
+          ? '+' + r.refund + ' pièces — tous ses skins sont déjà à toi !'
+          : '+' + r.refund + ' pièces rendues · 5 % de skin à chaque doublon')
+      : 'Ajouté à ton inventaire !';
   }
   if (r.skinNew) Sfx.legend();
   else if (!r.dup && (r.rarity === 'DIVIN' || r.rarity === 'LÉGENDAIRE')) Sfx.legend();
@@ -630,14 +666,14 @@ function updateAdminUI() {
   const badge = $('accAdmin');
   badge.classList.toggle('hidden', !st.unlocked);
   badge.classList.toggle('on', st.on);
-  badge.textContent = st.on ? 'MODE ADMIN' : 'ADMIN OFF';
+  badge.textContent = st.on ? 'ADMIN' : 'ADMIN OFF';
   $('adminLocked').classList.toggle('hidden', st.unlocked);
   $('adminUnlocked').classList.toggle('hidden', !st.unlocked);
   if (st.unlocked) {
     $('adminState').textContent = st.on
-      ? 'MODE ADMIN : ACTIVÉ — les 9 personnages sont débloqués.'
-      : 'MODE ADMIN : désactivé — retour à ta collection gacha.';
-    $('btnAdminToggle').textContent = st.on ? 'DÉSACTIVER LE MODE ADMIN' : 'ACTIVER LE MODE ADMIN';
+      ? 'ADMIN : ON — 9 personnages débloqués.'
+      : 'ADMIN : OFF — retour à ta collection.';
+    $('btnAdminToggle').textContent = st.on ? 'DÉSACTIVER' : 'ACTIVER';
   }
   $('adminErr').textContent = '';
 }
@@ -668,18 +704,25 @@ $('btnAdminToggle').onclick = () => {
   onAccountChanged();
 };
 
-/* KO attribué au joueur local → 1 pièce + effet doré (câblé par game.js) */
+/* KO attribué au joueur local → 1 pièce + effet doré (câblé par game.js).
+   Les exploits de KO débloquent aussi les skins NOVA (15 / 30 / 60) : on
+   l'annonce à l'écran au moment exact où le seuil est franchi. */
 game.onKill = (f) => {
   if (!PWA.session()) return;
   PWA.addCoins(1);
-  PWA.recordKill();
+  const fresh = PWA.recordKill();
+  if (fresh && fresh.length) {
+    for (const sk of fresh) game.addMsg('SKIN DÉBLOQUÉ : ' + PWA.skinName('nova', sk) + ' !', 95);
+    Sfx.legend();
+  }
   const c = PWA.coins();
   const fx = Math.max(30, Math.min(VIEW_W - 30, f ? f.x : VIEW_W / 2));
   const fy = Math.max(50, Math.min(VIEW_H - 30, f ? (f.y - 26) : 100));
   game.addFx({ kind: 'coin', x: fx, y: fy, life: 46, t: 0 });
-  game.addMsg('+1 PIÈCE (TOTAL : ' + c + ')', 55);
+  game.addMsg('+1 PIÈCE (TOTAL ' + c + ')', 55);
   Sfx.coin();
   updateAccountBar();
+  buildInvGrid();   // les compteurs « x KO » des skins NOVA progressent
 };
 
 /* ---------- boucle principale : simulation 60 FPS à pas fixe + rendu interpolé ----------
