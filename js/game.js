@@ -54,57 +54,61 @@ const CURSE_SPEED = 2.6, CURSE_DIST = 116, CURSE_DMG = 5, CURSE_MS = 180, CURSE_
 // ai : force de l'IA aux commandes de ce personnage (0..1) — réactivité, parade,
 // agressivité ET précision du combo de rythme : plus le perso est fort, plus
 // son IA est redoutable (KOJO/ÉCLIPSE élitistes, TITAN plus naïf).
-// Ordre = puissance croissante : les 6 derniers (VOLT → KOJO) se gagnent
-// à la gacha, de plus en plus forts et de plus en plus rares.
+// Ordre = rareté ET puissance croissantes : les 6 derniers (VOLT → KOJO) se
+// gagnent à la gacha. PLUS UN PERSO EST RARE, PLUS IL EST FORT — VORTEX et
+// PRISME ont échangé leurs places : VORTEX est le caster commun fragile,
+// PRISME le LÉGENDAIRE blindé. KOJO, le plus rare, reste le plus fort
+// (orbes + malédiction, meilleure IA, deuxième plus résistant).
 const CHAR_DEFS = [
   {
     id: 'nova', name: 'NOVA', tag: 'ÉQUILIBRE',
-    desc: 'Le combattant universel. Ni lent ni fragile, parfait en toute situation.',
+    desc: 'Universel : bon partout.',
     speed: 1, acc: 1, jmp: 1, atk: 1, chg: 1, out: 1, inn: 1, kbIn: 1, caster: false, ai: 0.5
   },
   {
     id: 'titan', name: 'TITAN', tag: 'BASTION',
-    desc: 'Colosse de pierre. Lent partout, mais encaisse peu et frappe très fort.',
-    speed: 0.72, acc: 0.7, jmp: 0.92, atk: 1.35, chg: 1.3, out: 1.3, inn: 0.7, kbIn: 0.82, caster: false, ai: 0.4
-  },
-  {
-    id: 'prisme', name: 'PRISME', tag: 'ARCANISTE',
-    desc: "Semi-distance : onde rapide et laser plein écran. Canon de verre : il encaisse 50 % de dégâts en plus !",
-    speed: 0.96, acc: 1, jmp: 1, atk: 0.9, chg: 1, out: 0.9, inn: 1.5, kbIn: 1, caster: true, rq: true, rs: true, ai: 0.48
-  },
-  {
-    id: 'volt', name: 'VOLT', tag: 'ÉCLAIR',
-    desc: "Vitesse déchirée : file comme l'éclair, attaque plus vite que l'œil et frappe un peu plus fort que NOVA.",
-    speed: 1.32, acc: 1.4, jmp: 1.08, atk: 0.8, chg: 0.85, out: 1.08, inn: 1.08, kbIn: 1.02, caster: false, ai: 0.58
-  },
-  {
-    id: 'orion', name: 'ORION', tag: 'CHASSEUR',
-    desc: "Chasseur stellaire : flèche d'énergie à distance (J) et frappe écrasante au corps à corps (K).",
-    speed: 1.05, acc: 1.1, jmp: 1.05, atk: 0.9, chg: 0.95, out: 1.18, inn: 1, kbIn: 1,
-    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.1, ai: 0.55
-  },
-  {
-    id: 'gaia', name: 'GAÏA', tag: 'GARDIENNE',
-    desc: "La terre vivante : aussi lente que TITAN mais elle encaisse à peine et pulvérise tout ce qu'elle touche.",
-    speed: 0.8, acc: 0.78, jmp: 0.96, atk: 1.3, chg: 1.2, out: 1.42, inn: 0.62, kbIn: 0.72, caster: false, ai: 0.52
+    desc: 'Lent, mais cogne dur.',
+    speed: 0.72, acc: 0.66, jmp: 0.92, atk: 1.3, chg: 1.25, out: 1.08, inn: 0.85, kbIn: 0.9, caster: false, ai: 0.36
   },
   {
     id: 'vortex', name: 'VORTEX', tag: 'TEMPÊTE',
-    desc: "Maître de la tempête : onde qui traverse l'écran et laser démultiplié — sans la fragilité de PRISME.",
-    speed: 1.12, acc: 1.15, jmp: 1.08, atk: 0.85, chg: 0.8, out: 1.22, inn: 0.95, kbIn: 0.95,
-    caster: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.15, lHot: 1.25, ai: 0.62
+    desc: 'Onde + laser, mais fragile.',
+    speed: 0.98, acc: 1, jmp: 1.02, atk: 0.95, chg: 1, out: 1.1, inn: 1.45, kbIn: 1,
+    caster: true, rq: true, rs: true, ai: 0.46
+  },
+  {
+    id: 'volt', name: 'VOLT', tag: 'ÉCLAIR',
+    desc: 'Ultra rapide, frappe vite.',
+    speed: 1.32, acc: 1.4, jmp: 1.08, atk: 0.8, chg: 0.85, out: 1.12, inn: 1.08, kbIn: 1.02, caster: false, ai: 0.55
+  },
+  {
+    id: 'orion', name: 'ORION', tag: 'CHASSEUR',
+    desc: 'Flèche à distance, gros corps à corps.',
+    speed: 1.05, acc: 1.1, jmp: 1.05, atk: 0.9, chg: 0.95, out: 1.15, inn: 1, kbIn: 1,
+    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.1, ai: 0.6
+  },
+  {
+    id: 'gaia', name: 'GAÏA', tag: 'GARDIENNE',
+    desc: 'Lente, pulvérise tout.',
+    speed: 0.8, acc: 0.78, jmp: 0.96, atk: 1.28, chg: 1.18, out: 1.2, inn: 0.68, kbIn: 0.76, caster: false, ai: 0.63
+  },
+  {
+    id: 'prisme', name: 'PRISME', tag: 'ARCANISTE',
+    desc: 'Onde + laser, sans la fragilité.',
+    speed: 1.1, acc: 1.12, jmp: 1.06, atk: 0.85, chg: 0.85, out: 1.28, inn: 0.92, kbIn: 0.94,
+    caster: true, rq: true, rs: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.15, lHot: 1.25, ai: 0.68
   },
   {
     id: 'eclipse', name: 'ÉCLIPSE', tag: 'DIVIN',
-    desc: "L'apothéose : onde dévorante, laser annihilateur, charge éclair. Le vide entre les mondes — 3 % seulement !",
-    speed: 1.18, acc: 1.22, jmp: 1.12, atk: 0.78, chg: 0.7, out: 1.4, inn: 0.85, kbIn: 0.9,
-    caster: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15, ai: 0.7
+    desc: 'Onde + laser dévastateurs.',
+    speed: 1.16, acc: 1.2, jmp: 1.1, atk: 0.78, chg: 0.7, out: 1.36, inn: 0.82, kbIn: 0.88,
+    caster: true, rq: true, rs: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15, ai: 0.76
   },
   {
     id: 'kojo', name: 'KOJO', tag: 'DIVIN',
-    desc: "Le dieu déchu : orbe rouge explosif (J) qui propulse tout, orbe maudit (K) qui fige l'ennemi à 400 % pendant 3 s — 2 % seulement !",
-    speed: 1.1, acc: 1.15, jmp: 1.06, atk: 0.9, chg: 0.85, out: 1.05, inn: 0.95, kbIn: 0.95,
-    caster: true, rq: true, rs: true, orb: true, curse: true, ai: 0.78
+    desc: 'Orbes explosifs + malédiction à 400 %.',
+    speed: 1.12, acc: 1.18, jmp: 1.08, atk: 0.85, chg: 0.8, out: 1.18, inn: 0.78, kbIn: 0.82,
+    caster: true, rq: true, rs: true, orb: true, curse: true, ai: 0.85
   }
 ];
 
@@ -216,6 +220,7 @@ class Fighter {
     this.pid = pid;
     this.charIdx = (charIdx === undefined) ? 0 : (charIdx | 0);
     this.char = CHAR_DEFS[this.charIdx] || CHAR_DEFS[0];
+    this.skin = '';   // skin équipé (cosmétique — appliqué par applyLocalSkins)
     // animations d'attaque étirées ou raccourcies selon le personnage
     const m = this.char.atk;
     this.ASU = Math.max(2, Math.round(ATK_STARTUP * m));
@@ -256,6 +261,7 @@ class Fighter {
     this.lastHitBy = -1;   // slot du dernier agresseur (attribution du kill → pièce)
     this.curseT = 0;       // malédiction de KOJO : cadres restants à 400 %
     this.curseSave = 0;    // dégâts réels mis de côté pendant la malédiction
+    this.curseSk = '';     // skin du KOJO qui a jeté la malédiction (couleurs de l'aura)
   }
   get busy() {
     return this.state === 'attack' || this.state === 'special' || this.state === 'charge';
@@ -754,12 +760,12 @@ class Game {
       if (f.state === 'attack' && f.stateT === f.ASU) {
         if (f.char.orb) this.spawnOrb(f);
         else if (f.char.rq) this.spawnWave(f);
-        else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: false, life: 9, t: 0, pid: f.pid, acc: fighterPalette(f.charIdx, f.pid).accent });
+        else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: false, life: 9, t: 0, pid: f.pid, acc: fxAccent(f) });
       }
       if (f.state === 'special' && f.stateT === f.SSU) {
         if (f.char.curse) this.fireCurse(f);
         else if (f.char.rs) this.fireLaser(f);
-        else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: true, life: 13, t: 0, pid: f.pid, acc: fighterPalette(f.charIdx, f.pid).accent });
+        else this.addFx({ kind: 'slash', x: f.x, y: f.y, face: f.facing, big: true, life: 13, t: 0, pid: f.pid, acc: fxAccent(f) });
       }
     }
 
@@ -781,7 +787,7 @@ class Game {
       if (f.state === 'charge' && this.frame % 3 === 0) {
         const a = Math.random() * 6.28, d0 = 13 + Math.random() * 7;
         const mx = f.x + Math.cos(a) * d0, my = f.y - 9 + Math.sin(a) * d0;
-        this.addFx({ kind: 'pt', x: mx, y: my, vx: (f.x - mx) / 14, vy: (f.y - 9 - my) / 14, life: 14, t: 0, s: 1, c: fighterPalette(f.charIdx, f.pid).accent });
+        this.addFx({ kind: 'pt', x: mx, y: my, vx: (f.x - mx) / 14, vy: (f.y - 9 - my) / 14, life: 14, t: 0, s: 1, c: fxAccent(f) });
       }
     }
 
@@ -811,7 +817,7 @@ class Game {
       x: f.x + f.facing * 7, y: Math.round(f.y - 9),
       vx: f.facing * WAVE_SPEED * (ch.wSpeed || 1), dir: f.facing,
       d: 0, maxD: WAVE_DIST * (ch.wDist || 1), life: 60,
-      slot: f.pid, charIdx: f.charIdx,
+      slot: f.pid, charIdx: f.charIdx, sk: f.skin || '',
       out: ch.out, dmgMul: ch.wDmg || 1,
       base: WAVE_BASE * ch.out, growth: WAVE_GROWTH * ch.out,
       ghost: false
@@ -826,7 +832,7 @@ class Game {
       x: f.x + f.facing * 7, y: Math.round(f.y - 9),
       vx: f.facing * ORB_SPEED, dir: f.facing,
       d: 0, maxD: ORB_DIST, life: 70,
-      slot: f.pid, charIdx: f.charIdx,
+      slot: f.pid, charIdx: f.charIdx, sk: f.skin || '',
       out: f.char.out, dmgMul: f.char.wDmg || 1,
       ghost: false
     });
@@ -840,7 +846,7 @@ class Game {
       x: f.x + f.facing * 7, y: Math.round(f.y - 9),
       vx: f.facing * CURSE_SPEED, dir: f.facing,
       d: 0, maxD: CURSE_DIST, life: 90,
-      slot: f.pid, charIdx: f.charIdx,
+      slot: f.pid, charIdx: f.charIdx, sk: f.skin || '',
       out: f.char.out,
       ghost: false
     });
@@ -859,7 +865,7 @@ class Game {
 
   fireLaser(f) {
     this.beams.push({
-      kind: 'laser', slot: f.pid, dir: f.facing,
+      kind: 'laser', slot: f.pid, dir: f.facing, sk: f.skin || '',
       x0: Math.round(f.x + f.facing * 6), y: Math.round(f.y - 9),
       t: 0, life: LASER_LIFE, hot: Math.round(LASER_HOT * (f.char.lHot || 1)),
       out: f.char.out, dmgMul: f.char.lDmg || 1, hitIds: {}, ghost: false
@@ -868,7 +874,7 @@ class Game {
     this.shake = Math.max(this.shake, 9);
     Sfx.laser();
     // débris d'énergie à la bouche d'émission
-    const pal = fighterPalette(f.charIdx, f.pid);
+    const pal = fxPalette(f);
     for (let k = 0; k < 10; k++) {
       this.addFx({
         kind: 'pt', x: f.x + f.facing * 7, y: f.y - 9,
@@ -888,7 +894,7 @@ class Game {
       s.life--;
       // traînée d'étincelles
       if (!s.ghost && this.frame % 2 === 0) {
-        const pal = fighterPalette(s.charIdx || 0, s.slot || 0);
+        const pal = shotPal(s);
         this.addFx({ kind: 'pt', x: s.x - Math.sign(s.vx) * 3, y: s.y + (Math.random() * 5 - 2.5), vx: -s.vx * 0.12, vy: 0, life: 8, t: 0, s: 1, c: s.colHi || pal.accentHi });
       }
       let dead = false, struck = false;
@@ -911,7 +917,7 @@ class Game {
                 this.net.sendTo(f.pid, { t: 'hit', h: hit });
               }
               else this.applyHit(f, hit, this.fighters[s.slot]);
-              this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: Math.random() * 6.28, c: '#d9bfff', life: 14, t: 0, big: false });
+              this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: Math.random() * 6.28, c: shotPal(s).accentHi, life: 14, t: 0, big: false });
             } else {
               const hit = { dmg: Math.round(WAVE_DMG * s.out * (s.dmgMul || 1)), base: s.base, growth: s.growth, dir: s.dir, big: false, hx: Math.round(f.x), hy: Math.round(f.y - 9), a: s.slot };
               if (this.mode === 'online' && f.pid !== this.me) {
@@ -934,18 +940,20 @@ class Game {
         else if (s.kind === 'curse') this.cursePuff(s);              // malédiction manquée : se dissipe en gerbe violette
       }
       if (dead) {
-        if (!struck && !s.ghost && s.kind === 'wave') this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: 0, c: fighterPalette(s.charIdx || 0, s.slot || 0).accentHi, life: 8, t: 0, big: false });
+        if (!struck && !s.ghost && s.kind === 'wave') this.addFx({ kind: 'spark', x: Math.round(s.x), y: Math.round(s.y), a: 0, c: shotPal(s).accentHi, life: 8, t: 0, big: false });
         this.shots.splice(i, 1);
       }
     }
   }
 
   // explosion de l'orbe rouge : souffle en zone, dégâts + propulsion radiale
+  // (les couleurs suivent le skin de KOJO : braise, lumière ou confettis de NOËL)
   detonate(s, visualOnly) {
     const X = Math.round(s.x), Y = Math.round(s.y);
+    const sk = (s.sk && SKIN_FX[s.sk]) ? s.sk : '';
     this.addFx({ kind: 'ring', x: X, y: Y, life: 28, t: 0, a: Math.random() * 6.28 });
-    this.addFx({ kind: 'burst', x: X, y: Y, c: '#ff9d5c', rad: ORB_RAD + 6, life: 15, t: 0 });
-    const DEB = ['#ff5b4a', '#ff9d5c', '#ffd76e', '#ffffff'];
+    this.addFx({ kind: 'burst', x: X, y: Y, c: sk ? SKIN_FX[sk].burst : '#ff9d5c', rad: ORB_RAD + 6, life: 15, t: 0 });
+    const DEB = sk ? SKIN_FX[sk].debris : ['#ff5b4a', '#ff9d5c', '#ffd76e', '#ffffff'];
     for (let k = 0; k < 14; k++) {
       const a = Math.random() * 6.28, sp = 1 + Math.random() * 3.2;
       this.addFx({
@@ -982,10 +990,12 @@ class Game {
   // l'orbe violet manque sa cible : gerbe spectrale sans dégâts
   cursePuff(s) {
     const X = Math.round(s.x), Y = Math.round(s.y);
-    this.addFx({ kind: 'burst', x: X, y: Y, c: '#b06cff', rad: 14, life: 12, t: 0 });
+    const sk = (s.sk && SKIN_FX[s.sk]) ? s.sk : '';
+    const CP = sk ? SKIN_FX[sk].curse : ['#b06cff', '#e2ccff'];
+    this.addFx({ kind: 'burst', x: X, y: Y, c: sk ? SKIN_FX[sk].burst : '#b06cff', rad: 14, life: 12, t: 0 });
     for (let k = 0; k < 6; k++) {
       const a = Math.random() * 6.28, sp = 0.6 + Math.random() * 1.6;
-      this.addFx({ kind: 'pt', x: X, y: Y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 12 + (Math.random() * 6 | 0), t: 0, s: 1, c: k % 2 ? '#b06cff' : '#e2ccff' });
+      this.addFx({ kind: 'pt', x: X, y: Y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 12 + (Math.random() * 6 | 0), t: 0, s: 1, c: CP[k % 2] });
     }
   }
 
@@ -1039,7 +1049,8 @@ class Game {
     };
     if (this.mode === 'online' && defSlot !== this.me) this.net.sendTo(defSlot, { t: 'hit', h: hit });
     else this.applyHit(def, hit, att);
-    this.addFx({ kind: 'spark', x: hit.hx, y: hit.hy, a: Math.random() * 6.28, c: spec ? '#ffd76e' : '#ffffff', life: 14, t: 0, big: spec });
+    const skf = (att.skin && SKIN_FX[att.skin]) ? SKIN_FX[att.skin].spark : null;
+    this.addFx({ kind: 'spark', x: hit.hx, y: hit.hy, a: Math.random() * 6.28, c: skf ? skf[spec ? 0 : 1] : (spec ? '#ffd76e' : '#ffffff'), life: 14, t: 0, big: spec });
     this.addFx({ kind: 'star', x: hit.hx, y: hit.hy, life: spec ? 14 : 10, t: 0, big: spec });
     this.shake = Math.max(this.shake, spec ? 7 : 2);
   }
@@ -1075,7 +1086,7 @@ class Game {
       this.addMsg('SPÉCIALE : ÉLIMINATION !', 80);
       return;
     }
-    // dégâts modifiés par le personnage : PRISME encaisse +50 %, TITAN -30 %
+    // dégâts modifiés par le personnage (inn) : VORTEX fragile +45 %, GAÏA -32 %, KOJO -22 %
     let dmg = Math.max(1, Math.round(hit.dmg * def.char.inn));
     let base = hit.base, growth = hit.growth;
     if (blocked) {
@@ -1091,9 +1102,11 @@ class Game {
     if (hit.curse && !blocked) {
       // malédiction de KOJO : la jauge grimpe à 400 % pendant 3 s. Les dégâts
       // réels (orbe inclus) passent dessous et reviennent à la fin du sort.
+      // L'aura de la victime prend les couleurs du skin du KOJO lanceur.
       def.curseSave = Math.min(999, def.damage + dmg);
       def.damage = CURSE_PCT;
       def.curseT = CURSE_MS;
+      def.curseSk = (att && att.skin) || '';
       this.addFx({ kind: 'ring', x: Math.round(def.x), y: Math.round(def.y - 9), life: 24, t: 0, a: Math.random() * 6.28 });
       this.addMsg('MALÉDICTION : 400 % PENDANT 3 S !', 70);
       Sfx.curseOn();
@@ -1215,6 +1228,7 @@ class Game {
         f.lastHitBy = -1;   // nouvelle vie : on repart de zéro
         f.curseT = 0;        // la malédiction ne survit pas à une élimination
         f.curseSave = 0;
+        f.curseSk = '';
       }
     }
   }
@@ -1685,37 +1699,37 @@ class Game {
         if (f.state !== d.s) {
           f.stateT = 0;
           // réapparition distante : nouvelle vie, l'attribution du kill repart de zéro
-          if (f.state === 'ko' && d.s === 'fall') { f.lastHitBy = -1; f.curseT = 0; f.curseSave = 0; }
+          if (f.state === 'ko' && d.s === 'fall') { f.lastHitBy = -1; f.curseT = 0; f.curseSave = 0; f.curseSk = ''; }
           if (d.s === 'hurt') f.hurtFlash = 8;
           if (d.s === 'attack') {
             const ch = CHAR_DEFS[f.charIdx] || CHAR_DEFS[0];
             if (ch.orb) {
               // orbe rouge adverse : bombe fantôme, détonation purement visuelle (les dégâts arrivent via t/hit)
-              this.shots.push({ kind: 'orb', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * ORB_SPEED, dir: d.f || 1, d: 0, maxD: ORB_DIST, life: 70, slot: i, charIdx: f.charIdx, ghost: true });
+              this.shots.push({ kind: 'orb', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * ORB_SPEED, dir: d.f || 1, d: 0, maxD: ORB_DIST, life: 70, slot: i, charIdx: f.charIdx, sk: f.skin || '', ghost: true });
               Sfx.orbFire();
             } else if (ch.rq) {
               // onde adverse : double fantôme, purement visuel (les dégâts arrivent via t/hit)
-              this.shots.push({ kind: 'wave', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * WAVE_SPEED * (ch.wSpeed || 1), dir: d.f || 1, d: 0, maxD: WAVE_DIST * (ch.wDist || 1), life: 60, slot: i, charIdx: f.charIdx, ghost: true });
+              this.shots.push({ kind: 'wave', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * WAVE_SPEED * (ch.wSpeed || 1), dir: d.f || 1, d: 0, maxD: WAVE_DIST * (ch.wDist || 1), life: 60, slot: i, charIdx: f.charIdx, sk: f.skin || '', ghost: true });
               Sfx.wave();
             } else {
               Sfx.swing(false);
-              this.addFx({ kind: 'slash', x: r.tx, y: r.ty, face: d.f || 1, big: false, life: 9, t: 0, pid: i, acc: fighterPalette(f.charIdx, i).accent });
+              this.addFx({ kind: 'slash', x: r.tx, y: r.ty, face: d.f || 1, big: false, life: 9, t: 0, pid: i, acc: fxAccent(f) });
             }
           }
           if (d.s === 'special') {
             const ch = CHAR_DEFS[f.charIdx] || CHAR_DEFS[0];
             if (ch.curse) {
               // orbe maudit adverse : fantôme violet, purement visuel (la malédiction arrive via t/hit)
-              this.shots.push({ kind: 'curse', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * CURSE_SPEED, dir: d.f || 1, d: 0, maxD: CURSE_DIST, life: 90, slot: i, charIdx: f.charIdx, ghost: true });
+              this.shots.push({ kind: 'curse', x: f.x + (d.f || 1) * 7, y: Math.round(f.y - 9), vx: (d.f || 1) * CURSE_SPEED, dir: d.f || 1, d: 0, maxD: CURSE_DIST, life: 90, slot: i, charIdx: f.charIdx, sk: f.skin || '', ghost: true });
               Sfx.curseFire();
             } else if (ch.rs) {
               // laser adverse : faisceau fantôme, purement visuel
-              this.beams.push({ kind: 'laser', slot: i, dir: d.f || 1, x0: Math.round(f.x + (d.f || 1) * 6), y: Math.round(f.y - 9), t: 0, life: LASER_LIFE, hot: Math.round(LASER_HOT * (ch.lHot || 1)), ghost: true });
+              this.beams.push({ kind: 'laser', slot: i, dir: d.f || 1, sk: f.skin || '', x0: Math.round(f.x + (d.f || 1) * 6), y: Math.round(f.y - 9), t: 0, life: LASER_LIFE, hot: Math.round(LASER_HOT * (ch.lHot || 1)), ghost: true });
               this.flash = Math.max(this.flash, 3);
               Sfx.laser();
             } else {
               Sfx.swing(true);
-              this.addFx({ kind: 'slash', x: r.tx, y: r.ty, face: d.f || 1, big: true, life: 13, t: 0, pid: i, acc: fighterPalette(f.charIdx, i).accent });
+              this.addFx({ kind: 'slash', x: r.tx, y: r.ty, face: d.f || 1, big: true, life: 13, t: 0, pid: i, acc: fxAccent(f) });
             }
           }
           if (d.s === 'charge') Sfx.charge();
@@ -1890,7 +1904,7 @@ class Game {
     drawBackground(ctx, th, t);
     drawStage(ctx, th, t);
     // mascottes vivantes : les personnages possédés sautent en boucle (complétés
-    // par TITAN/PRISME/NOVA en teaser de gacha si l'inventaire est petit)
+    // par TITAN/VORTEX/NOVA en teaser de gacha si l'inventaire est petit)
     const mk = this.mascotKey();
     if (!this.mp1 || this._mcKey !== mk.join()) {
       this._mcKey = mk.join();
