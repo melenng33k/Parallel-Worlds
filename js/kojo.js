@@ -3,23 +3,24 @@
    Il SURCHARGE proprement les fonctions KOJO de art.js :
    - les deux images pixel art fournies par le joueur (correction : elles étaient
      inversées, désormais chacune est à sa place) :
-       KOJO_PNG     = pose « mains dans les poches », manteau bleu — le sprite
+       KOJO_PNG      = pose « mains dans les poches », manteau bleu — le sprite
                       de JEU (rendu dans les menus et en combat) ;
-       KOJO_SKIN_PNG = pose « chevelure hérissée », bras le long — le SKIN
-                      EXCLUSIF « KOJO INFINI ».
-   - le skin fonctionne MAINTENANT EN COMBAT : quand le skin exclusif est
-     débloqué ET équipé, le sprite du skin (ainsi que ses vues de côté
-     recolorées) remplace la version de base — plus seulement une aura.
-   - KOJO_SIDE_B64 : vues de CÔTÉ dessinées dans la palette du SKIN (elles
-     servent au skin équipé) ; une version RECOLORÉE (palette du manteau bleu)
-     est générée au chargement pour la version de base.
+       KOJO_SKIN_PNG = pose « chevelure hérissée » — utilisée pour le skin
+                      MALÉFIQUE de KOJO (pose agressive).
+   - KOJO_SIDE_B64 : vues de CÔTÉ dessinées dans la palette du skin d'origine ;
+     une version RECOLORÉE (palette du manteau bleu) est générée au chargement
+     pour la version de base.
    - le repos et la charge gardent la pose de FACE de l'image (base ou skin),
      animée par découpage de lignes (chevelure qui ondule, corps qui respire).
-   - les SKINS EXCLUSIFS (doublons LÉGENDAIRE/DIVIN) ajoutent en plus une aura
-     unique : VORTEX PRIMORDIAL, ÉCLIPSE TOTALE, KOJO INFINI. */
+   - SKINS (js/skins.js) : MALÉFIQUE / CÉLESTE / NOËL. Le sprite de KOJO est
+     TEINTÉ par multiplication (teinte dédiée par skin — le manteau bleu
+     devient braise, azur ou vert de pin), la pose « chevelure hérissée » sert
+     le skin MALÉFIQUE, et les décorations (cornes, auréole, étoile, ailes,
+     guirlandes) sont dessinées autour du sprite par js/skins.js. */
 
 /* ----- assets (images fournies + vues de côté) ----- */
-var KOJO_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAcCAYAAACDBoQZAAAFT0lEQVR42o2UXUyTVxjH/7zvW/pJKe3bt7aUomXTCloIH5EgZAEmCZRBuNiF0WnCZjC7IIsXMySSmGWZyW52ZYJeeCG78mKDDNEQWGfNELFjw4iDBTAwPqUt/eJt+9LTswsDEflw/6vnPM85v+c5z3lygHfkdrt1brdb43A4eh0OB+3s7KwFgGvXrl1wOBy0vLy898WLF3q3263DQerv7zeePn36R5fLddNut3sePXpEy8rKaE9PT1NlZSXt6+ujRUVFnrKysptnzpy5093drX37fNqW0draavH7/d/n5+efCwaDcDqdaGxshIzj0NTcjPv370MURfT09GB2dhYsy8Lr9d5QqVQ/PHz4cA0AWADo6OgwDg8P3zCbzRcKCgqQnZ2N0tJSaLVayGQyVFRUQK/XgxACvV6PSCQCi8WCubm5qsnJyeT58+efjY6OJtiSkpLMYDD4nclk+sJoNKKwsBC1tbWQy+UAALVaDUIItFotYrEY1Go1nE4nVldX4ff7odVqqyYmJtDe3u7lTCaTMpVKHausrEReXh7cbjc4jkN5eTmWlpagUChgNBohiiLC4TAEQYDH48HIyAhaWlowPj6OQCBQzDCMkqWUKlmWreN53pFIJFBcXAyFQgG5XL5dCaUUm5ubCIfDIIQgEokgLy8PY2NjiEQi8Hq9T3mef8AeP358vKmpqWJlZQUNDQ2w2WwwmUyQy+UQRREajQYMw4AQglgsBp1OB4PBgKysLPA8D4/Hg/r6eufIyEgLk0wm23t7e5GTk4O7d+8CAGKxGAghMJvNYFkWi4uLkMlkMJlMSCaTkCQJhBDcunULJ06cQHd3N8xmczvrcrnmBEFYHB8fb7x8+TIEQYAkSWBZFsFgEOnp6QiHw1CpVAiFQmBZFqlUCkqlEjabDV1dXbBYLA01NTWDzO3btzcNBkNgcHAI9fWf4Pr1bxCNRrGwsAAAmJqawvr6OqanpyFJEpaXlxEKhXD1agdcrmYMDz8BIWS+ra1tk9saWlvuUZx01mDwt1H89HMz3qdMvQ0Nrs8x+rRv27cNK/zAjNoSHZ6MrOOQ1flemG9lCi2VZgSWDDthlNLpDJ3u5e/PxvJzBTlKCw0Ay+5PIkk8+UOOX4efQqfXexmOC+yI19XVFVoslv6OLy/RyORzGp2ZotHZf2jnla9o28XP6LcdV9/4ZqZo5O9x2n7xHFWr1XcOHz6cu8XYTj8zM7NaUVHxlz8QOJKpUX5ot+UiLY0BSaWQYzbDnpsLm8UCmtzELwMDGJmYfCDGE1dmZ2f/3fVrbKmmpiafo6kuURSrkMbsviIl0OsNj+Mk1TowMDD9dmhXYwRB6PSFFZ9CcQTJNAOS0GNldQ3p2mNv1gyPlde+XBknbczPzw/tC6uurr6+/Jp8HQ75wTAMVBoeDMMhthFAhs4ChuWw7p/HRjQIMZaq0mq4l6FQ6OWu0QCAaDSKhERBKQWlqT0fktIUKKVIJCRshEM7Yty7mxOxMJLJxIEzlohH9vTvgh3JViMWZ3EQLtesBijFzLz/YBjLsmAYBr6VaUTDawAAMepDPLHxxhbXkWXTA5TuSrLjAYqKimIzr1499wfWD6Ur9GaVxoDlheeIieuQEhswCHaQpIR4PPSnGI/f4Hn+8draWuDAnlit1ntHCz6mpz66RDO0PD179uwVTYaRnvroEs1zVFOn03kP/1dWq/WeQplJ1RkCVSpVdGhoqIBlOarOEKhCod0XxuwHtOWYcLLAjvR0GQBAqVTgZIEdVquwbxF7wkwmk0QIgc/nA8/zm4QQSRAE+Hw+UErB87y017n/ABkKT5pn+0IxAAAAAElFTkSuQmCC';
+var KOJO_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAcCAYAAACDBoQZAAAFT0lEQVR42o2UXUyTVxjH/7zvW/pJKe3bt7aUomXTCloIH5EgZAEmCZRBuNiF0WnCZjC7IIsXMySSmGWZyW52ZYJeeCG78mKDDNEQWGfNELFjw4iDBTAwPqUt/eJt+9LTswsDEflw/6vnPM85v+c5z3lygHfkdrt1brdb43A4eh0OB+3s7KwFgGvXrl1wOBy0vLy898WLF3q3263DQerv7zeePn36R5fLddNut3sePXpEy8rKaE9PT1NlZSXt6+ujRUVFnrKysptnzpy5093drX37fNqW0draavH7/d/n5+efCwaDcDqdaGxshIzj0NTcjPv370MURfT09GB2dhYsy8Lr9d5QqVQ/PHz4cA0AWADo6OgwDg8P3zCbzRcKCgqQnZ2N0tJSaLVayGQyVFRUQK/XgxACvV6PSCQCi8WCubm5qsnJyeT58+efjY6OJtiSkpLMYDD4nclk+sJoNKKwsBC1tbWQy+UAALVaDUIItFotYrEY1Go1nE4nVldX4ff7odVqqyYmJtDe3u7lTCaTMpVKHausrEReXh7cbjc4jkN5eTmWlpagUChgNBohiiLC4TAEQYDH48HIyAhaWlowPj6OQCBQzDCMkqWUKlmWreN53pFIJFBcXAyFQgG5XL5dCaUUm5ubCIfDIIQgEokgLy8PY2NjiEQi8Hq9T3mef8AeP358vKmpqWJlZQUNDQ2w2WwwmUyQy+UQRREajQYMw4AQglgsBp1OB4PBgKysLPA8D4/Hg/r6eufIyEgLk0wm23t7e5GTk4O7d+8CAGKxGAghMJvNYFkWi4uLkMlkMJlMSCaTkCQJhBDcunULJ06cQHd3N8xmczvrcrnmBEFYHB8fb7x8+TIEQYAkSWBZFsFgEOnp6QiHw' +
+  '1CpVAiFQmBZFqlUCkqlEjabDV1dXbBYLA01NTWDzO3btzcNBkNgcHAI9fWf4Pr1bxCNRrGwsAAAmJqawvr6OqanpyFJEpaXlxEKhXD1agdcrmYMDz8BIWS+ra1tk9saWlvuUZx01mDwt1H89HMz3qdMvQ0Nrs8x+rRv27cNK/zAjNoSHZ6MrOOQ1flemG9lCi2VZgSWDDthlNLpDJ3u5e/PxvJzBTlKCw0Ay+5PIkk8+UOOX4efQqfXexmOC+yI19XVFVoslv6OLy/RyORzGp2ZotHZf2jnla9o28XP6LcdV9/4ZqZo5O9x2n7xHFWr1XcOHz6cu8XYTj8zM7NaUVHxlz8QOJKpUX5ot+UiLY0BSaWQYzbDnpsLm8UCmtzELwMDGJmYfCDGE1dmZ2f/3fVrbKmmpiafo6kuURSrkMbsviIl0OsNj+Mk1TowMDD9dmhXYwRB6PSFFZ9CcQTJNAOS0GNldQ3p2mNv1gyPlde+XBknbczPzw/tC6uurr6+/Jp8HQ75wTAMVBoeDMMhthFAhs4ChuWw7p/HRjQIMZaq0mq4l6FQ6OWu0QCAaDSKhERBKQWlqT0fktIUKKVIJCRshEM7Yty7mxOxMJLJxIEzlohH9vTvgh3JViMWZ3EQLtesBijFzLz/YBjLsmAYBr6VaUTDawAAMepDPLHxxhbXkWXTA5TuSrLjAYqKimIzr1499wfWD6Ur9GaVxoDlheeIieuQEhswCHaQpIR4PPSnGI/f4Hn+8draWuDAnlit1ntHCz6mpz66RDO0PD179uwVTYaRnvroEs1zVFOn03kP/1dWq/WeQplJ1RkCVSpVdGhoqIBlOarOEKhCod0XxuwHtOWYcLLAjvR0GQBAqVTgZIEdVquwbxF7wkwmk0QIgc/nA8/zm4QQSRAE+Hw+UErB87y017n/ABkKT5pn+0IxAAAAAElFTkSuQmCC';
 var KOJO_SKIN_PNG = 'data:image/png;base64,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';
 var KOJO_SIDE_B64 = {
@@ -69,11 +70,17 @@ var KOJO_SIDE_RECOLOR = {
 
 var KOJOSPR = {
   ready: false, cv: null, w: 0, h: 0,
-  F: null, SF: null,                // frames tranchées : base (F) et skin (SF)
-  side: {}, sideBase: {},            // vues de côté : skin (palette d'origine) et base (recolorée)
+  F: null, SF: null,                // frames tranchées : base (F) et pose hérissée (SF)
+  TF: {},                           // frames de face TEINTÉES par skin (démon/ange/noël)
+  _sideT: {},                       // vues de côté teintées par skin (cache paresseux)
+  side: {}, sideBase: {},            // vues de côté : palette d'origine et base (recolorée)
   skinReady: false, skinCv: null, skinFlash: null,
   _tried: false
 };
+
+/* teintes des skins KOJO : multiplication pixel (le relief du manteau bleu
+   devient braise sombre, azur clair ou vert de pin) */
+var KOJO_TINT = { demon: '#ff7a6a', ange: '#bcd8ff', noel: '#a8ffc0' };
 
 function kojoFrameFromImage(img) {
   const cv = document.createElement('canvas');
@@ -123,6 +130,57 @@ function kojoRecolor(cv, map) {
   return rc;
 }
 
+/* teinte un canvas par multiplication — l'alpha est restauré ensuite
+   (destination-in), donc la transparence est préservée pixel par pixel */
+function kojoTintCv(cv, col) {
+  const t = document.createElement('canvas');
+  t.width = cv.width; t.height = cv.height;
+  const c = t.getContext('2d');
+  c.drawImage(cv, 0, 0);
+  c.globalCompositeOperation = 'multiply';
+  c.fillStyle = col;
+  c.fillRect(0, 0, t.width, t.height);
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(cv, 0, 0);
+  return t;
+}
+
+/* frames de face teintées par skin : le MALÉFIQUE prend la pose hérissée
+   (image du skin d'origine), les autres gardent la pose de base teintée */
+function buildKojoTF() {
+  const K = KOJOSPR;
+  const ids = (typeof SKIN_IDS !== 'undefined') ? SKIN_IDS : [];
+  for (const sk of ids) {
+    if (K.TF[sk]) continue;
+    const src = (sk === 'demon' && K.SF) ? K.SF : K.F;
+    if (!src) continue;
+    const out = { dw: src.dw, dh: src.dh };
+    for (const key of Object.keys(src)) {
+      if (!Array.isArray(src[key])) continue;
+      out[key] = src[key].map(function (fr) {
+        return { cv: kojoTintCv(fr.cv, KOJO_TINT[sk]), flash: fr.flash };
+      });
+    }
+    K.TF[sk] = out;
+  }
+}
+
+/* vue de côté teintée par skin (cache paresseux : les images arrivent
+   en asynchrone, on teinte à la demande la première fois) */
+function kojoSideFrame(skin, set, idx) {
+  const K = KOJOSPR;
+  const src = K.sideBase[set] && K.sideBase[set][idx];
+  if (!src) return null;
+  if (!K._sideT[skin]) K._sideT[skin] = {};
+  if (!K._sideT[skin][set]) K._sideT[skin][set] = [];
+  let fr = K._sideT[skin][set][idx];
+  if (!fr) {
+    fr = { cv: kojoTintCv(src.cv, KOJO_TINT[skin]), flash: src.flash };
+    K._sideT[skin][set][idx] = fr;
+  }
+  return fr;
+}
+
 function initKojoSprite() {
   if (KOJOSPR._tried || typeof document === 'undefined' || typeof Image === 'undefined') return;
   KOJOSPR._tried = true;
@@ -133,6 +191,7 @@ function initKojoSprite() {
     KOJOSPR.w = img.width; KOJOSPR.h = img.height;
     KOJOSPR.F = buildKojoFramesFrom(fr.cv, img.width, img.height);
     KOJOSPR.ready = true;
+    buildKojoTF();   // teinte les poses de base pour chaque skin
   };
   img.src = KOJO_PNG;
   const sk = new Image();
@@ -141,6 +200,7 @@ function initKojoSprite() {
     KOJOSPR.skinCv = fr2.cv; KOJOSPR.skinFlash = fr2.flash;
     KOJOSPR.SF = buildKojoFramesFrom(fr2.cv, sk.width, sk.height);
     KOJOSPR.skinReady = true;
+    buildKojoTF();   // la pose hérissée (MALÉFIQUE) est disponible : on teinte
   };
   sk.src = KOJO_SKIN_PNG;
   for (const set in KOJO_SIDE_B64) {
@@ -246,105 +306,73 @@ function buildKojoFramesFrom(src, w, h) {
   return out;
 }
 
-/* pose animée : états d'action = vues de CÔTÉ (palette de BASE ou du SKIN selon
-   l'équipement), repos et charge = pose de FACE tranchée de la bonne image. */
+/* pose animée : états d'action = vues de CÔTÉ (teintées selon le skin),
+   repos et charge = pose de FACE tranchée de la bonne image teintée. */
 function drawKojoSprite(ctx, f, t, s, flash, running) {
   const K = KOJOSPR;
   if (!K.ready || !K.F) return;
-  const skin = !!(f && f.skinOn && K.SF);      // skin exclusif équipé → sprite du skin
-  const FF = skin ? K.SF : K.F;
-  const SD = skin ? K.side : K.sideBase;
+  const skin = (f && f.skin && K.TF[f.skin]) ? f.skin : '';
+  const FF = skin ? K.TF[skin] : K.F;
   if (!FF) return;
-  const useSide = (set) => SD[set] && SD[set].length;
+  const sideLen = (set) => (K.sideBase[set] ? K.sideBase[set].length : 0);
   let set, idx, isSide = false, dy = 0, rot = 0;
-  if (running) { if (useSide('run')) { set = SD.run; isSide = true; } else set = FF.run; idx = Math.floor(f.stateT / 4) % set.length; }
-  else if (s === 'jump') { if (useSide('jump')) { set = SD.jump; isSide = true; } else set = FF.jump; idx = 0; rot = -0.08; }
-  else if (s === 'fall') { if (useSide('fall')) { set = SD.fall; isSide = true; } else set = FF.fall; idx = 0; rot = 0.06; }
-  else if (s === 'attack') { if (useSide('attack')) { set = SD.attack; isSide = true; } else set = FF.attack; idx = f.stateT < f.ASU ? 0 : 1 + (Math.floor((f.stateT - f.ASU) / 3) % (set.length - 1)); }
-  else if (s === 'special') { if (useSide('special')) { set = SD.special; isSide = true; } else set = FF.special; idx = f.stateT < f.SSU ? 0 : 1 + (Math.floor((f.stateT - f.SSU) / 3) % (set.length - 1)); }
+  if (running) {
+    if (sideLen('run')) { isSide = true; set = 'run'; idx = Math.floor(f.stateT / 4) % sideLen('run'); }
+    else { set = FF.run; idx = Math.floor(f.stateT / 4) % FF.run.length; }
+  }
+  else if (s === 'jump') {
+    if (sideLen('jump')) { isSide = true; set = 'jump'; idx = 0; }
+    else { set = FF.jump; idx = 0; }
+    rot = -0.08;
+  }
+  else if (s === 'fall') {
+    if (sideLen('fall')) { isSide = true; set = 'fall'; idx = 0; }
+    else { set = FF.fall; idx = 0; }
+    rot = 0.06;
+  }
+  else if (s === 'attack') {
+    if (sideLen('attack')) {
+      isSide = true; set = 'attack';
+      idx = f.stateT < f.ASU ? 0 : 1 + (Math.floor((f.stateT - f.ASU) / 3) % Math.max(1, sideLen('attack') - 1));
+    } else {
+      set = FF.attack;
+      idx = f.stateT < f.ASU ? 0 : 1 + (Math.floor((f.stateT - f.ASU) / 3) % Math.max(1, FF.attack.length - 1));
+    }
+  }
+  else if (s === 'special') {
+    if (sideLen('special')) {
+      isSide = true; set = 'special';
+      idx = f.stateT < f.SSU ? 0 : 1 + (Math.floor((f.stateT - f.SSU) / 3) % Math.max(1, sideLen('special') - 1));
+    } else {
+      set = FF.special;
+      idx = f.stateT < f.SSU ? 0 : 1 + (Math.floor((f.stateT - f.SSU) / 3) % Math.max(1, FF.special.length - 1));
+    }
+  }
   else if (s === 'charge') { set = FF.charge; idx = Math.floor(t / 5) % FF.charge.length; }
-  else if (s === 'block') { if (useSide('block')) { set = SD.block; isSide = true; } else set = FF.block; idx = Math.floor(t / 12) % set.length; }
-  else if (s === 'hurt') { if (useSide('hurt')) { set = SD.hurt; isSide = true; } else set = FF.hurt; idx = 0; rot = -0.06; }
+  else if (s === 'block') {
+    if (sideLen('block')) { isSide = true; set = 'block'; idx = Math.floor(t / 12) % sideLen('block'); }
+    else { set = FF.block; idx = Math.floor(t / 12) % FF.block.length; }
+  }
+  else if (s === 'hurt') {
+    if (sideLen('hurt')) { isSide = true; set = 'hurt'; idx = 0; }
+    else { set = FF.hurt; idx = 0; }
+    rot = -0.06;
+  }
   else { set = FF.idle; idx = Math.floor(t / 6) % FF.idle.length; dy = Math.sin(t / 24) * 0.8; rot = Math.sin(t / 33) * 0.02; }
-  const fr = flash ? set[idx].flash : set[idx].cv;
+  const fr = isSide ? kojoSideFrame(skin, set, idx) : set[idx];
+  if (!fr) return;
+  const img = flash ? fr.flash : fr.cv;
   ctx.save();
   ctx.translate(0, dy);
   if (rot) ctx.rotate(rot);
-  if (isSide) ctx.drawImage(fr, -16, -28);                          // gabarot des vues de côté (32x32, pieds au cadre 28)
-  else ctx.drawImage(fr, -Math.round(FF.dw / 2) - 6, -FF.dh);       // frames de face (contenu à +6, +2)
+  if (isSide) ctx.drawImage(img, -16, -28);                          // gabarit des vues de côté (32x32, pieds au cadre 28)
+  else ctx.drawImage(img, -Math.round(FF.dw / 2) - 6, -FF.dh);       // frames de face (contenu à +6, +2)
   ctx.restore();
 }
 
-/* ---------- SKINS EXCLUSIFS : une aura unique par personnage ---------- */
-function drawSkinAura(ctx, ci, t, s) {
-  if (ci === 6) {                     // VORTEX PRIMORDIAL — tempête d'émeraude
-    const a = t / 14;
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = '#3effb0';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, -9, 10, a, a + 2.2); ctx.stroke();
-    ctx.strokeStyle = '#7cffea';
-    ctx.beginPath(); ctx.arc(0, -9, 13, -a * 1.3, -a * 1.3 + 1.7); ctx.stroke();
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 4; i++) {
-      const oa = t / 9 + i * 1.57;
-      const rr = 12 + Math.sin(t / 5 + i) * 2;
-      px(ctx, Math.cos(oa) * rr - 1, -9 + Math.sin(oa) * rr * 0.55 - 1, 2, 1, i % 2 ? '#3effb0' : '#c9ffe6');
-    }
-  } else if (ci === 7) {              // ÉCLIPSE TOTALE — flammes sombres
-    ctx.globalAlpha = 0.6 + 0.15 * Math.sin(t / 6);
-    ctx.strokeStyle = '#ff4a3c';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, -8, 9, Math.PI, 0); ctx.stroke();
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 5; i++) {
-      const ph = (t * 0.5 + i * 37) % 20;
-      const ex = -6 + (i * 41) % 13;
-      const ey = -2 - ph - (i % 3) * 2;
-      ctx.globalAlpha = Math.max(0, 0.7 - ph / 22);
-      px(ctx, ex, ey, 1, 2, i % 2 ? '#ff6a3c' : '#ffb03c');
-    }
-    ctx.globalAlpha = 1;
-  } else if (ci === 8) {              // KOJO INFINI — énergie du vide
-    const attacking = s === 'attack' || s === 'special';
-    const pulse = 2 + Math.sin(t / 5) + (attacking ? 1 : 0);
-    ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t / 7);
-    ctx.fillStyle = '#b06cff';
-    ctx.beginPath(); ctx.arc(7, -12, pulse + 1.5, 0, 6.2832); ctx.fill();
-    ctx.globalAlpha = 0.9;
-    px(ctx, 6, -13, 1, 1, '#e2ccff');
-    for (let i = 0; i < 2; i++) {
-      const a = t / 16 + i * Math.PI;
-      px(ctx, Math.cos(a) * 8 - 1, -11 + Math.sin(2 * a) * 3.5 - 1, 2, 2, i ? '#7cffea' : '#e2ccff');
-    }
-    const seq = Math.floor(t / 3);
-    if (seq % 3 !== 0) {
-      ctx.globalAlpha = 0.4;
-      px(ctx, 0, -24 + (seq * 3) % 6, 1, 4, '#b06cff');
-      px(ctx, 1, -20 + (seq * 5) % 6, 1, 3, '#e2ccff');
-    }
-    ctx.globalAlpha = 1;
-  }
-}
-
-/* enveloppe de drawFighter : dessine la combattante normale puis l'aura du skin
-   (l'aura ne s'affiche que si le skin exclusif est débloqué ET équipé) */
-(function () {
-  const base = drawFighter;
-  drawFighter = function (ctx, f, t) {
-    base(ctx, f, t);
-    if (f && f.skinOn && !(f.hurtFlash > 0) && f.state !== 'ko' && !(f.invuln > 0 && Math.floor(t / 5) % 2 === 0)) {
-      ctx.save();
-      ctx.translate(Math.round(f.rx !== undefined ? f.rx : f.x), Math.round(f.ry !== undefined ? f.ry : f.y));
-      ctx.scale(f.facing, 1);
-      drawSkinAura(ctx, f.charIdx || 0, t, f.state);
-      ctx.restore();
-    }
-  };
-})();
-
-/* aperçu des cartes : version avec skin (KOJO affiche la pose du skin + aura) */
-function drawCharPreview(cv, charIdx, skinOn) {
+/* aperçu des cartes : le skin équipé (ou débloqué) remplace la palette,
+   ajoute cornes / auréole / étoile et teinte le sprite KOJO */
+function drawCharPreview(cv, charIdx, skinId) {
   if (!cv) return;
   const c = cv.getContext && cv.getContext('2d');
   if (!c) return;
@@ -352,42 +380,27 @@ function drawCharPreview(cv, charIdx, skinOn) {
   c.clearRect(0, 0, cv.width, cv.height);
   c.save();
   c.translate(cv.width / 2 + 2, cv.height - 3);
-  if (charIdx === 8 && skinOn && KOJOSPR.skinReady) {
-    const sw = KOJOSPR.skinCv.width, sh = KOJOSPR.skinCv.height;
-    const ksc = 62 / sh;
-    const dy = Math.sin(Date.now() / 450) * 1.5;
-    c.save();
-    c.scale(ksc, ksc);
-    c.drawImage(KOJOSPR.skinCv, -sw / 2, -sh + dy);
-    c.globalAlpha = 0.5;
-    c.fillStyle = '#b06cff';
-    c.beginPath(); c.arc(sw * 0.35, -sh * 0.62 + dy, 3.2, 0, 6.2832); c.fill();
-    for (let i = 0; i < 2; i++) {
-      const a = Date.now() / 700 + i * Math.PI;
-      c.globalAlpha = 0.8;
-      c.fillStyle = i ? '#7cffea' : '#e2ccff';
-      c.fillRect(Math.cos(a) * 8 - 1, -sh * 0.45 + Math.sin(2 * a) * 4 + dy, 2, 2);
-    }
-    c.restore();
-    c.restore();
-    return;
-  }
-  const ksc = (charIdx === 8 && KOJOSPR.ready && KOJOSPR.F) ? 66 / KOJOSPR.F.dh : 3;
+  const sk = (skinId && typeof SKIN_DEFS !== 'undefined' && SKIN_DEFS[skinId]) ? skinId : '';
+  // légèrement plus petit quand un skin équipe ses décorations (cornes,
+  // auréole, étoile, ailes) : tout doit tenir dans le cadre de l'aperçu
+  let ksc = 3;
+  if (charIdx === 8 && KOJOSPR.ready && KOJOSPR.F) ksc = (sk ? 52 : 66) / KOJOSPR.F.dh;
+  else if (sk) ksc = 2.6;
   c.scale(ksc, ksc);
   const PREV = [
     fighterPalette(0, 0),
     fighterPalette(1, 3),
-    { skin: '#e2d4ff', skinHi: '#f2e9ff', main: '#9b6cff', mainD: '#6a3fc9', mainHi: '#c9b0ff', accent: '#7cffea', accentHi: '#c9fff2', hair: '#6a3fc9', hairHi: '#c9b0ff', eye: '#7cffea' },
+    fighterPalette(2, 3),      // VORTEX (tempête — azur d'orage)
     fighterPalette(3, 0),
     fighterPalette(4, 1),
     fighterPalette(5, 2),
-    fighterPalette(6, 3),
+    { skin: '#e2d4ff', skinHi: '#f2e9ff', main: '#9b6cff', mainD: '#6a3fc9', mainHi: '#c9b0ff', accent: '#7cffea', accentHi: '#c9fff2', hair: '#6a3fc9', hairHi: '#c9b0ff', eye: '#7cffea' },   // PRISME (arcane violet)
     fighterPalette(7, 0),
     fighterPalette(8, 1)
   ];
   const f = {
     x: 0, y: 0, facing: 1, state: 'idle', stateT: 4, invuln: 0, hurtFlash: 0,
-    onGround: true, pid: 0, charIdx: charIdx || 0, chargeT: 0, skinOn: !!skinOn,
+    onGround: true, pid: 0, charIdx: charIdx || 0, chargeT: 0, skin: sk,
     ASU: 3, AAC: 4, ARC: 9, SSU: 3, SAC: 5, SRC: 14, CFR: 34,
     palOverride: PREV[charIdx] || PREV[0]
   };
