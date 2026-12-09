@@ -115,6 +115,7 @@ input#joinCode:focus { border-color: var(--accent); }
 .charCard canvas { width: 52px; height: 52px; image-rendering: pixelated; }
 .charName { font-size: 9px; color: var(--gold); letter-spacing: 1px; }
 .charTag { font-size: 6px; color: var(--accent); letter-spacing: 1px; }
+.charPwr { font-size: 7px; color: var(--gold); letter-spacing: 2px; line-height: 1.2; opacity: .92; }
 .charDesc { font-size: 6px; color: var(--dim); line-height: 1.6; padding: 0 3px; }
 .charCard.locked { filter: grayscale(1) brightness(.55); }
 .charCard.locked .charName { color: #4a5170; }
@@ -331,6 +332,7 @@ body.mobile .charCard { width: 118px; padding: 6px 4px 8px; }
 body.mobile .charCard canvas { width: 64px; height: 64px; }
 body.mobile .charName { font-size: 11px; }
 body.mobile .charTag { font-size: 7px; }
+body.mobile .charPwr { font-size: 9px; }
 body.mobile .charDesc { font-size: 7px; }
 body.mobile .lockTag { font-size: 7px; }
 body.mobile .skinDot { font-size: 9px; padding: 9px 10px; }
