@@ -171,21 +171,27 @@ clavier dans le jeu : aucune règle de gameplay n'est dupliquée.
 
 ## Personnages (9)
 
-Ordre = rareté ET puissance croissantes — **plus un perso est rare, plus il est fort**.
-Les 8 autres se gagnent **uniquement** à la gacha. VORTEX et PRISME ont échangé
+Ordre = rareté ET puissance croissantes — **plus un perso est rare, plus il est fort**,
+et pas seulement via son IA : les dégâts infligés grimpent de **-10 % (TITAN) à
++45 % (KOJO)** et dopent TOUT (corps à corps, onde, laser, orbes et malédiction),
+les rares **frappent et chargent plus vite** et **encaissent mieux**. Chaque perso
+garde UNE signature hors catégorie — VOLT le sprint, GAÏA la carapace, VORTEX la
+portée pas chère — mais il paie partout ailleurs : la puissance TOTALE suit toujours
+la rareté. La note de puissance s'affiche **en étoiles (1 à 8)** sur les cartes.
+Les 8 persos gacha se gagnent **uniquement** à la gacha. VORTEX et PRISME ont échangé
 leurs places : VORTEX est le caster commun fragile, PRISME le LÉGENDAIRE blindé.
 
-| Perso | Rareté (taux gacha) | Style | Particularités |
+| Perso | Rareté (taux gacha) | Puissance | Particularités |
 |---|---|---|---|
-| **NOVA** | Départ | Équilibré | Polyvalent, aucune faiblesse ni force extrême. |
-| **TITAN** | Commun (27 %) | Bastion | Le moins rare : gros coups lents, mais lent partout, IA naïve. |
-| **VORTEX** | Commun (23 %) | Tempête | Caster accessible : onde (J) + laser plein écran (K), mais canon de verre (+45 % de dégâts encaissés). |
-| **VOLT** | Rare (17 %) | Éclair | Le plus rapide du jeu, attaque et charge accélérées, frappe un peu plus fort que NOVA. |
-| **ORION** | Épique (13 %) | Chasseur | Flèche d'énergie à distance (J, courte portée mais rapide) et **spéciale écrasante au corps à corps** (K). |
-| **GAÏA** | Mythique (9 %) | Gardienne | Le tank ultime : **32 % de dégâts en moins** et les coups les plus durs du corps à corps (+20 %), silhouette massive. |
-| **PRISME** | Légendaire (6 %) | Arcaniste | La puissance sans la fragilité : **onde qui traverse l'écran** (J) + **laser renforcé** (K), rapide et résistant. |
-| **ÉCLIPSE** | Divin (3 %) | Apothéose | Onde dévorante (x1,3), laser annihilateur, charge la plus rapide du jeu, excellent partout. |
-| **KOJO** | Divin (2 %) | Dieu déchu | **Orbe rouge** qui explose en zone (J) + **orbe maudit** qui fige l'ennemi à **400 % pendant 3 s** (K). La carte la plus rare du jeu — et la plus forte ! |
+| **NOVA** | Départ | ★★★ | Polyvalent, aucune faiblesse ni force extrême (référence des dégâts). |
+| **TITAN** | Commun (27 %) | ★ | Le moins rare et le plus faible : **-10 % de dégâts**, lent partout, IA naïve. Sa seule fierté : encaisser un peu mieux que NOVA. |
+| **VORTEX** | Commun (23 %) | ★★ | Caster accessible : onde (J) + laser plein écran (K), mais **-4 % de dégâts** et canon de verre (**+42 % de dégâts encaissés**). |
+| **VOLT** | Rare (17 %) | ★★★ | **Le sprinter** : la course la plus rapide du jeu (même les DIVIN ne le rattrapent pas), frappe et charge vite, +4 % de dégâts. |
+| **ORION** | Épique (13 %) | ★★★★ | Flèche d'énergie à distance (J, courte portée mais rapide) et **spéciale écrasante au corps à corps** (K), **+14 % de dégâts**. |
+| **GAÏA** | Mythique (9 %) | ★★★★★ | La signature « carapace » : **-38 % de dégâts encaissés** (la meilleure du jeu) et **+24 % de dégâts**. |
+| **PRISME** | Légendaire (6 %) | ★★★★★★ | **Onde qui traverse l'écran** (J) + **laser renforcé** (K), **+32 % de dégâts**, rapide et résistant. |
+| **ÉCLIPSE** | Divin (3 %) | ★★★★★★★ | Onde dévorante (×1,35), laser annihilateur (×1,2), **+40 % de dégâts**, charge ultra-rapide. |
+| **KOJO** | Divin (2 %) | ★★★★★★★★ | **Orbe rouge** qui explose en zone (J) + **orbe maudit** qui fige l'ennemi à **400 % pendant 3 s** (K). La carte la plus rare — et la plus forte : **+45 % de dégâts sur TOUT** (orbes et malédiction compris), frappe et charge le plus vite du jeu, presque aussi rapide que VOLT. |
 
 ## Rendu (refonte visuelle)
 
