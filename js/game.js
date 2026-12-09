@@ -52,63 +52,75 @@ const CURSE_SPEED = 2.6, CURSE_DIST = 116, CURSE_DMG = 5, CURSE_MS = 180, CURSE_
 // wDist/wSpeed/wDmg : portée, vitesse et dégâts de l'onde · lHot/lDmg : laser
 // orb : J = orbe rouge explosif (KOJO) · curse : K = orbe violet à 400 % (KOJO)
 // ai : force de l'IA aux commandes de ce personnage (0..1) — réactivité, parade,
-// agressivité ET précision du combo de rythme : plus le perso est fort, plus
-// son IA est redoutable (KOJO/ÉCLIPSE élitistes, TITAN plus naïf).
-// Ordre = rareté ET puissance croissantes : les 6 derniers (VOLT → KOJO) se
-// gagnent à la gacha. PLUS UN PERSO EST RARE, PLUS IL EST FORT — VORTEX et
-// PRISME ont échangé leurs places : VORTEX est le caster commun fragile,
-// PRISME le LÉGENDAIRE blindé. KOJO, le plus rare, reste le plus fort
-// (orbes + malédiction, meilleure IA, deuxième plus résistant).
+// agressivité ET précision du combo de rythme (KOJO/ÉCLIPSE élitistes, TITAN naïf).
+// pwr : note de puissance 1..8, affichée en étoiles sur les cartes de perso.
+//
+// RARETÉ = PUISSANCE DU PERSO LUI-MÊME, pas seulement de son IA :
+//   · out    : les dégâts montent avec la rareté (0,90 → 1,45) et dopent TOUT,
+//     le moteur multiplie chaque coup par out : corps à corps, onde, laser,
+//     orbes et malédiction de KOJO.
+//   · inn/kbIn : plus rare = plus solide. Signatures préservées : GAÏA garde la
+//     carapace ultime du jeu, VORTEX reste le canon de verre, TITAN garde un
+//     mince bonus de blindage pour survivre à son statut de piéton.
+//   · atk/chg : plus rare = frappe et charge plus vite (KOJO le plus véloce,
+//     TITAN le plus lent).
+//   · speed/acc/jmp : les DIVIN rattrapent presque VOLT. Chaque perso garde UNE
+//     signature où il rivalise au-dessus de sa rareté — VOLT le sprint (1,30,
+//     intouchable), GAÏA la carapace (0,62, intouchable), VORTEX la portée pas
+//     chère — mais il paie partout ailleurs : la puissance TOTALE suit toujours
+//     la rareté.
+// Ordre = rareté croissante : VORTEX le caster commun fragile, PRISME le
+// LÉGENDAIRE blindé, KOJO — le plus rare — écrase tout le reste.
 const CHAR_DEFS = [
   {
     id: 'nova', name: 'NOVA', tag: 'ÉQUILIBRE',
     desc: 'Universel : bon partout.',
-    speed: 1, acc: 1, jmp: 1, atk: 1, chg: 1, out: 1, inn: 1, kbIn: 1, caster: false, ai: 0.5
+    speed: 1, acc: 1, jmp: 1, atk: 1, chg: 1, out: 1, inn: 1, kbIn: 1, caster: false, ai: 0.5, pwr: 3
   },
   {
     id: 'titan', name: 'TITAN', tag: 'BASTION',
-    desc: 'Lent, mais cogne dur.',
-    speed: 0.72, acc: 0.66, jmp: 0.92, atk: 1.3, chg: 1.25, out: 1.08, inn: 0.85, kbIn: 0.9, caster: false, ai: 0.36
+    desc: 'Le piéton cuirassé : lent et mou, mais encaisse.',
+    speed: 0.72, acc: 0.66, jmp: 0.92, atk: 1.3, chg: 1.25, out: 0.9, inn: 0.84, kbIn: 0.86, caster: false, ai: 0.36, pwr: 1
   },
   {
     id: 'vortex', name: 'VORTEX', tag: 'TEMPÊTE',
-    desc: 'Onde + laser, mais fragile.',
-    speed: 0.98, acc: 1, jmp: 1.02, atk: 0.95, chg: 1, out: 1.1, inn: 1.45, kbIn: 1,
-    caster: true, rq: true, rs: true, ai: 0.46
+    desc: 'Caster commun : portée sympa, carapace en carton.',
+    speed: 0.9, acc: 0.9, jmp: 1, atk: 1.08, chg: 1.1, out: 0.96, inn: 1.42, kbIn: 1.12,
+    caster: true, rq: true, rs: true, wDist: 1.45, wSpeed: 1.2, wDmg: 0.95, ai: 0.46, pwr: 2
   },
   {
     id: 'volt', name: 'VOLT', tag: 'ÉCLAIR',
-    desc: 'Ultra rapide, frappe vite.',
-    speed: 1.32, acc: 1.4, jmp: 1.08, atk: 0.8, chg: 0.85, out: 1.12, inn: 1.08, kbIn: 1.02, caster: false, ai: 0.55
+    desc: 'Le sprinter : plus vite que sa rareté, frappe vite.',
+    speed: 1.3, acc: 1.42, jmp: 1.1, atk: 0.8, chg: 0.85, out: 1.04, inn: 1.05, kbIn: 1.03, caster: false, ai: 0.55, pwr: 3
   },
   {
     id: 'orion', name: 'ORION', tag: 'CHASSEUR',
     desc: 'Flèche à distance, gros corps à corps.',
-    speed: 1.05, acc: 1.1, jmp: 1.05, atk: 0.9, chg: 0.95, out: 1.15, inn: 1, kbIn: 1,
-    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.1, ai: 0.6
+    speed: 1.05, acc: 1.1, jmp: 1.05, atk: 0.9, chg: 0.95, out: 1.14, inn: 0.98, kbIn: 1,
+    caster: false, rq: true, wDist: 0.55, wSpeed: 1.5, wDmg: 1.15, ai: 0.6, pwr: 4
   },
   {
     id: 'gaia', name: 'GAÏA', tag: 'GARDIENNE',
-    desc: 'Lente, pulvérise tout.',
-    speed: 0.8, acc: 0.78, jmp: 0.96, atk: 1.28, chg: 1.18, out: 1.2, inn: 0.68, kbIn: 0.76, caster: false, ai: 0.63
+    desc: 'La carapace ultime : rien ne passe.',
+    speed: 0.82, acc: 0.8, jmp: 0.98, atk: 1.22, chg: 1.15, out: 1.24, inn: 0.62, kbIn: 0.66, caster: false, ai: 0.63, pwr: 5
   },
   {
     id: 'prisme', name: 'PRISME', tag: 'ARCANISTE',
     desc: 'Onde + laser, sans la fragilité.',
-    speed: 1.1, acc: 1.12, jmp: 1.06, atk: 0.85, chg: 0.85, out: 1.28, inn: 0.92, kbIn: 0.94,
-    caster: true, rq: true, rs: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.15, lHot: 1.25, ai: 0.68
+    speed: 1.14, acc: 1.16, jmp: 1.06, atk: 0.85, chg: 0.84, out: 1.32, inn: 0.88, kbIn: 0.9,
+    caster: true, rq: true, rs: true, wDist: 1.7, wSpeed: 1.35, wDmg: 1.2, lHot: 1.25, ai: 0.68, pwr: 6
   },
   {
     id: 'eclipse', name: 'ÉCLIPSE', tag: 'DIVIN',
     desc: 'Onde + laser dévastateurs.',
-    speed: 1.16, acc: 1.2, jmp: 1.1, atk: 0.78, chg: 0.7, out: 1.36, inn: 0.82, kbIn: 0.88,
-    caster: true, rq: true, rs: true, wDist: 1.5, wSpeed: 1.4, wDmg: 1.3, lHot: 1.4, lDmg: 1.15, ai: 0.76
+    speed: 1.21, acc: 1.26, jmp: 1.12, atk: 0.76, chg: 0.72, out: 1.4, inn: 0.76, kbIn: 0.8,
+    caster: true, rq: true, rs: true, wDist: 1.6, wSpeed: 1.45, wDmg: 1.35, lHot: 1.4, lDmg: 1.2, ai: 0.76, pwr: 7
   },
   {
     id: 'kojo', name: 'KOJO', tag: 'DIVIN',
-    desc: 'Orbes explosifs + malédiction à 400 %.',
-    speed: 1.12, acc: 1.18, jmp: 1.08, atk: 0.85, chg: 0.8, out: 1.18, inn: 0.78, kbIn: 0.82,
-    caster: true, rq: true, rs: true, orb: true, curse: true, ai: 0.85
+    desc: 'Le plus rare, le plus fort : orbes + malédiction.',
+    speed: 1.28, acc: 1.32, jmp: 1.16, atk: 0.72, chg: 0.68, out: 1.45, inn: 0.7, kbIn: 0.74,
+    caster: true, rq: true, rs: true, orb: true, curse: true, ai: 0.85, pwr: 8
   }
 ];
 
@@ -429,15 +441,9 @@ class Fighter {
         if (!wasGround) {
           this.jumps = AIR_JUMPS;
           if (g) {
-            g.addFx({ kind: 'dust', x: this.x, y: this.y, life: 10, t: 0 });
-            if (fell > 5.4) g.addFx({ kind: 'shock', x: this.x, y: this.y, life: 13, t: 0 });   // gros impact = onde de choc au sol
-          }
-          if (this.state === 'fall' || this.state === 'jump' || (this.state === 'hurt' && this.stateT >= this.hitstun)) {
-            this.state = Math.abs(this.vx) > 0.35 ? 'run' : 'idle';
-            this.stateT = 0;
+            this.addFx;   // (placeholder retiré)
           }
         }
-        if (thin && inp.down) { this.dropT = 12; this.onGround = false; }
       }
     }
     if (wasGround && !this.onGround && this.vy >= 0) { this.coyote = COYOTE; this.jumps = AIR_JUMPS; }
@@ -1086,7 +1092,7 @@ class Game {
       this.addMsg('SPÉCIALE : ÉLIMINATION !', 80);
       return;
     }
-    // dégâts modifiés par le personnage (inn) : VORTEX fragile +45 %, GAÏA -32 %, KOJO -22 %
+    // dégâts modifiés par le personnage (inn) : VORTEX fragile +42 %, GAÏA -38 %, KOJO -30 %
     let dmg = Math.max(1, Math.round(hit.dmg * def.char.inn));
     let base = hit.base, growth = hit.growth;
     if (blocked) {
@@ -1241,7 +1247,7 @@ class Game {
   //   - le défenseur gagne → l'attaquant meurt en se prenant un contre ;
   //   - égalité → avantage au défenseur.
   // Avec 3-4 joueurs en ligne, les autres continuent de jouer en voyant simplement
-  // « DUEL EN COURS » ; en solo, un duel entre deux IA se joue en arrière-plan.
+  // « DUEL EN COURS » et en regardant la projection finale.
 
   startDuel(att, def, seed) {
     if (this.duel) return;
@@ -1843,7 +1849,7 @@ class Game {
     }
     if (this.duel) {
       // COMBO : AUCUN fond noir — le monde reste visible et la caméra ZOOME
-      // sur les deux duellistes (moitié gauche), l'UI flèches est à droite
+      // sur les deux duellistes (moitié gauche de l'écran), l'UI flèches est à droite
       this.drawDuelZoom(ctx, th, t);
     } else {
       drawBackground(ctx, th, t);
