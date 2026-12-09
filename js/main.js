@@ -107,8 +107,10 @@ function buildCharCards(containerId, onPick) {
     drawCharPreview(cv, i, (owned && PWA.session()) ? PWA.skinEq(c.id) : '');
     const nm = document.createElement('div'); nm.className = 'charName'; nm.textContent = c.name;
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
+    const pw = document.createElement('div'); pw.className = 'charPwr'; pw.title = 'Puissance ' + (c.pwr || 1) + '/8';
+    pw.textContent = '★'.repeat(c.pwr || 1) + '☆'.repeat(8 - (c.pwr || 1));
     const ds = document.createElement('div'); ds.className = 'charDesc'; ds.textContent = owned ? c.desc : 'Dans la gacha !';
-    card.appendChild(cv); card.appendChild(nm); card.appendChild(tg); card.appendChild(ds);
+    card.appendChild(cv); card.appendChild(nm); card.appendChild(tg); card.appendChild(pw); card.appendChild(ds);
     if (!owned) {
       const lk = document.createElement('div'); lk.className = 'lockTag'; lk.textContent = 'VERROUILLÉ';
       card.appendChild(lk);
@@ -550,7 +552,9 @@ function buildInvGrid() {
     drawCharPreview(cv, i, eq);
     const nm = document.createElement('div'); nm.className = 'charName'; nm.textContent = c.name;
     const tg = document.createElement('div'); tg.className = 'charTag'; tg.textContent = c.tag;
-    card.appendChild(cv); card.appendChild(nm); card.appendChild(tg);
+    const pw = document.createElement('div'); pw.className = 'charPwr'; pw.title = 'Puissance ' + (c.pwr || 1) + '/8';
+    pw.textContent = '★'.repeat(c.pwr || 1) + '☆'.repeat(8 - (c.pwr || 1));
+    card.appendChild(cv); card.appendChild(nm); card.appendChild(tg); card.appendChild(pw);
     const tag = document.createElement('div'); tag.className = 'lockTag';
     if (owned && !viaAdmin) { tag.style.color = '#7cff6e'; tag.textContent = 'POSSÉDÉ'; }
     else if (viaAdmin) { tag.style.color = '#ffd76e'; tag.textContent = 'ADMIN'; }
