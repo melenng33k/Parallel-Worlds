@@ -441,9 +441,15 @@ class Fighter {
         if (!wasGround) {
           this.jumps = AIR_JUMPS;
           if (g) {
-            this.addFx;   // (placeholder retiré)
+            g.addFx({ kind: 'dust', x: this.x, y: this.y, life: 10, t: 0 });
+            if (fell > 5.4) g.addFx({ kind: 'shock', x: this.x, y: this.y, life: 13, t: 0 });   // gros impact = onde de choc au sol
+          }
+          if (this.state === 'fall' || this.state === 'jump' || (this.state === 'hurt' && this.stateT >= this.hitstun)) {
+            this.state = Math.abs(this.vx) > 0.35 ? 'run' : 'idle';
+            this.stateT = 0;
           }
         }
+        if (thin && inp.down) { this.dropT = 12; this.onGround = false; }
       }
     }
     if (wasGround && !this.onGround && this.vy >= 0) { this.coyote = COYOTE; this.jumps = AIR_JUMPS; }
@@ -1092,7 +1098,7 @@ class Game {
       this.addMsg('SPÉCIALE : ÉLIMINATION !', 80);
       return;
     }
-    // dégâts modifiés par le personnage (inn) : VORTEX fragile +42 %, GAÏA -38 %, KOJO -30 %
+    // dégâts modifiés par le personnage (inn) : VORTEX fragile +45 %, GAÏA -32 %, KOJO -22 %
     let dmg = Math.max(1, Math.round(hit.dmg * def.char.inn));
     let base = hit.base, growth = hit.growth;
     if (blocked) {
@@ -1247,7 +1253,7 @@ class Game {
   //   - le défenseur gagne → l'attaquant meurt en se prenant un contre ;
   //   - égalité → avantage au défenseur.
   // Avec 3-4 joueurs en ligne, les autres continuent de jouer en voyant simplement
-  // « DUEL EN COURS » et en regardant la projection finale.
+  // « DUEL EN COURS » ; en solo, un duel entre deux IA se joue en arrière-plan.
 
   startDuel(att, def, seed) {
     if (this.duel) return;
@@ -1849,7 +1855,7 @@ class Game {
     }
     if (this.duel) {
       // COMBO : AUCUN fond noir — le monde reste visible et la caméra ZOOME
-      // sur les deux duellistes (moitié gauche de l'écran), l'UI flèches est à droite
+      // sur les deux duellistes (moitié gauche), l'UI flèches est à droite
       this.drawDuelZoom(ctx, th, t);
     } else {
       drawBackground(ctx, th, t);
